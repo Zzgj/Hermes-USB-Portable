@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "projectId": "Hermes-USB-Portable",
+  "projectVersion": "beta-1.0.0",
+  "sourceBranch": "beta-1.0.0",
+  "sourceRepository": "https://github.com/Zzgj/Hermes-USB-Portable.git",
+  "channel": "prerelease",
+  "releaseTagPlanned": "beta-1.0.0",
+  "releaseStatus": "pending-authenticated-upload",
+  "downloadAvailable": false,
+  "artifact": {
+    "version": "bete0.0.10",
+    "name": "bete0.0.10.zip",
+    "bytes": 331475948,
+    "sha256": "6dc90f1dad45085caa9fe5e81d5975c70bd57add703c1d3e7e965abc7e2db491",
+    "packageSourceCommit": "754c2b13b97d38f0e73627b0a785a0511d6e633d",
+    "downloadUrl": null,
+    "entry": "Hermes-Installer.exe"
+  },
+  "userReportedSuccessfulUse": true,
+  "developerVerification": "archive-and-extracted-source-verified-linux-native-window-checked",
+  "remainingAcceptance": ["Windows same-package recovery", "abnormal-exit recovery", "updater integration"],
+  "requiresNetworkForInstallation": true,
+  "crossVersionResumeSupported": false,
+  "automaticUpdateImplemented": false,
+  "release_ready": false
+}

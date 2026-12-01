@@ -51,3 +51,10 @@ auth.json
 *.tgz
 *.xz
 *.zip
+
+# Publish delivery metadata only; binaries belong to GitHub Release assets.
+/Hermes-Portable-Deliveries/*
+!/Hermes-Portable-Deliveries/README.md
+!/Hermes-Portable-Deliveries/index.json
+!/Hermes-Portable-Deliveries/release-notes-beta-1.0.0.md
+!/Hermes-Portable-Deliveries/bete0.0.10.zip.sha256

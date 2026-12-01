@@ -1,5 +1,15 @@
 # <p align="center">🛸 Hermes Portable AI Workbench</p>
 
+## 当前项目版本与跨电脑接手
+
+当前整体项目版本为 **beta-1.0.0**，当前源码位于同名分支。仓库默认分支main尚未切换，下载时务必选择beta-1.0.0，不要把main的历史代码当作当前版本。
+
+开发者可执行：`git clone --branch beta-1.0.0 --single-branch https://github.com/Zzgj/Hermes-USB-Portable.git`。也可在该分支页面使用Code → Download ZIP取得源码，但源码ZIP不含Windows运行时和安装包。
+
+接手顺序：[AI接手指南](docs/AI_GUIDE.md) → [项目总计划](docs/project_plan.md) → [P2交接单](docs/p2/HANDOFF.md)。交付文件、下载状态及项目版本与历史安装包版本的映射见[交付目录](Hermes-Portable-Deliveries/README.md)。Windows安装器仍以原始bete0.0.10字节分发，不因整体项目版本变化而改写其版本或摘要。
+
+**当前源码已可从GitHub获取，安装ZIP的Release上传尚待完成。** 不要将GitHub自动生成的Source code ZIP当作独立EXE安装包。后续提交与发布说明采用中文；任务编号、实际测试证据和未完成项随现有交接文件传递。
+
 <p align="center">
   <img src="https://img.shields.io/badge/Hermes_Agent-Portable-8A2BE2?style=for-the-badge&logo=ai" alt="Hermes Agent Portable">
   <img src="https://img.shields.io/github/license/NousResearch/hermes-agent?style=for-the-badge&color=2563EB" alt="License">
