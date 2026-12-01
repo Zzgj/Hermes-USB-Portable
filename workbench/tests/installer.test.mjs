@@ -29,6 +29,13 @@ test('tampered payload fails before any writes',async t=>{
  await assert.rejects(installP2Package(pkg,target,{apply:true}),/PACKAGE_HASH_MISMATCH/);
  assert.deepEqual((await readdir(target)).sort(),['data','launch.bat']);
 });
+test('legacy installer refuses protocol editions without changing data or source identity',async t=>{
+ const {pkg,target}=await fixture(t);await mkdir(join(target,'manifests'));
+ const release=JSON.stringify({shellProtocol:1,version:'bete0.0.2'});await writeFile(join(target,'manifests/portable-release.json'),release);
+ await assert.rejects(installP2Package(pkg,target,{apply:true}),/SHELL_UPDATER_REQUIRED/);
+ assert.equal(await readFile(join(target,'manifests/portable-release.json'),'utf8'),release);
+ assert.equal(await readFile(join(target,'data/.env'),'utf8'),'private sentinel');
+});
 test('manifest cannot install private-data paths or traversal',async t=>{
  const {pkg,target}=await fixture(t),path=join(pkg,'p2-package.json'),manifest=JSON.parse(await readFile(path));
  manifest.files[0].path='data/.env';await writeFile(path,JSON.stringify(manifest));

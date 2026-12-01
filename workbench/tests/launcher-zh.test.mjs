@@ -43,7 +43,7 @@ test('launcher manager uses Chinese commands while preserving close retry',async
  const text=await read('../scripts/launch-managed.mjs');
  assert.ok(text.includes('formatLauncherBanner'));assert.ok(text.includes('launcherCommand(line)'));
  assert.ok(text.includes('停止尚未确认'));assert.ok(text.includes('请勿拔出 U 盘'));
- assert.ok(text.includes('await control.close();input.close();'));
+ assert.ok(text.includes('await control.close();await shellSession?.release();input.close();'));
  const {packageFiles,allowedPackagePath}=await import('../scripts/package-policy.mjs');
  assert.ok(packageFiles.includes('workbench/scripts/launcher-ui.mjs'));
  assert.ok(packageFiles.includes('P2-Workbench.bat'));assert.ok(allowedPackagePath('P2-Workbench.bat'));

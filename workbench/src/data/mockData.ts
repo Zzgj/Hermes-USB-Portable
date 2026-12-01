@@ -1,5 +1,43 @@
 import type { Workflow } from '../domain/workflow';
 import type {NativeFailure} from '../domain/native-entry';
+import type {ShellInstallationPhase} from '../domain/shell-update';
+export const shellUpdateCopy = {
+ title:'外壳在线更新',
+ help:'从项目的固定 GitHub Release 检查测试版，仅更新工作台外壳。不会更新 Hermes 内核、运行时或个人数据。',
+ offline:'离线备用：正常停止所有相关入口后，在 Update-Shell.bat 选择离线导入。须另行核实发布者提供的完整 SHA-256；不要仅信任包内或同盘附带的校验文件。',
+ pending:'正在处理，请勿重复操作。',staged:'更新包已下载并校验，尚未安装。',available:'发现版本：',
+ noRelease:'未找到符合来源与版本要求的更新；不代表所有渠道均已检查。',failed:'更新检查或下载失败，原安装未替换。',current:'当前版本：',unknown:'未知',unread:'尚未读取更新状态。',
+ unavailable:'当前实例没有接通此更新协议；不要用新包覆盖旧实例。',unconfirmed:'请求未确认，请读取状态后再决定是否继续。',
+ status:'读取更新状态',check:'检查 GitHub 更新',stage:'下载并校验（不安装）',
+ install:'先正常退出此 U 盘的工作台、CLI、Dashboard 和 Hermes，再双击根目录 Update-Shell.bat，选择安装并输入目标版本确认。',
+ confirm:'在线安装前仍需联网重核来源；安装后重新打开 P2-Workbench.bat 试用，正常退出后在 Update-Shell.bat 选择确认版本。失败可撤销更新；未确认前不能继续叠加更新。',
+ recovery:'异常退出时保留现场，不要删锁或格式化。重启后可从同一入口请求保守的残锁隔离；机器、路径或运行时长证据不足时仍会拒绝，不保证任意断电均可恢复。',
+ installationTitle:'安装状态：',versionSeparator:' · ',
+ installationStates:{
+  baseline:'首次安装或迁移基线；尚不代表完整验收通过。',
+  'awaiting-start':'文件已更新，尚未记录管理服务启动；先试用当前版本。',
+  'control-ready':'管理服务已启动，等待你试用并正常退出后确认版本。',
+  confirmed:'已记录用户确认；不代表真实模型或全部设备验收通过。',
+  restored:'已恢复旧外壳，备份继续保留。',
+  'recovery-required':'发现中断更新；保留现场并从独立更新入口恢复。',
+  unknown:'当前安装状态未确认；先读取状态，不能据此继续下载或安装。',
+ } satisfies Record<ShellInstallationPhase,string>,
+ stageBlocked:'只有安装状态已确认且允许下一次更新时，才能下载新包；未确认或待恢复时请先处理当前版本。',
+ automatic:'本次页面会话内定期检查更新（默认关闭）',
+ automaticHelp:'开启后立即检查，之后约每六小时检查一次；网络失败时逐步延长重试间隔，已有可用或已下载更新时暂停检查。只访问固定 GitHub 来源，不自动下载、安装或运行模型。刷新、离开此页或切换实例后关闭。',
+ failures:{
+  SHELL_BOOTSTRAP_REQUIRED:'当前安装缺少所需更新引导层；旧版需独立迁移，不要覆盖安装。',
+  SHELL_RELEASE_INVALID:'发布信息不符合固定更新协议，未接受此更新。',
+  SHELL_RELEASE_CHANGED:'发布身份已变化；重新检查来源和版本，不沿用旧确认。',
+  SHELL_DOWNLOAD_REFUSED:'下载连接失败或来源被拒绝；没有绕过来源校验。',
+  SHELL_DOWNLOAD_TOO_LARGE:'下载超出允许大小，已拒绝此包。',
+  SHELL_HASH_MISMATCH:'包字节与可信发布摘要不一致，不能安装。',
+  SHELL_BUNDLE_INVALID:'更新包结构或路径校验未通过，不能安装。',
+  SHELL_LINK_REJECTED:'更新路径包含不允许的链接，保留现场并核对目录。',
+  SHELL_START_NOT_CONFIRMED:'当前版本仍待试用确认或恢复；先完成当前版本处理。',
+  SHELL_OPERATION_FAILED:'操作未完成；先读取状态，不自动重试下载。',
+ },
+};
 export const copy = {
   mark:'H', separator:' · ',
   brand: 'Hermes Portable', subtitle: 'AI WORKBENCH', preview: 'P2 开发预览 · 未发布',

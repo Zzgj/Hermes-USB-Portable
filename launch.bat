@@ -320,10 +320,16 @@ if "!GATEWAY_STATUS!"=="运行中 - PID !GATEWAY_PID!" (
     echo.
     echo %CYAN%正在请求后台启动原生网关，请稍候…%RESET%
     call :write_portable_event launcher gateway-start started
-    if exist "%PORTABLE_ROOT%\workbench\scripts\legacy-hermes-entry.mjs" (
-        start "Hermes Gateway Controller" "%RUNTIME_DIR%\node\node.exe" "%PORTABLE_ROOT%\workbench\scripts\legacy-hermes-entry.mjs" --root "%PORTABLE_ROOT%" -- gateway
+    if exist "%PORTABLE_ROOT%\scripts\shell-update-start.mjs" (
+        start "Hermes Gateway Controller" "%RUNTIME_DIR%\node\node.exe" "%PORTABLE_ROOT%\scripts\shell-update-start.mjs" --legacy --root "%PORTABLE_ROOT%" -- gateway
     ) else (
-        start "" "%PORTABLE_PYTHON%" -c "from hermes_cli.main import main; main()" gateway
+        if exist "%PORTABLE_ROOT%\manifests\portable-release.json" (
+            echo SHELL_BOOTSTRAP_REQUIRED
+        ) else if exist "%PORTABLE_ROOT%\workbench\scripts\legacy-hermes-entry.mjs" (
+            start "Hermes Gateway Controller" "%RUNTIME_DIR%\node\node.exe" "%PORTABLE_ROOT%\workbench\scripts\legacy-hermes-entry.mjs" --root "%PORTABLE_ROOT%" -- gateway
+        ) else if not exist "%HERMES_HOME%\.p2-manager-lock" (
+            start "" "%PORTABLE_PYTHON%" -c "from hermes_cli.main import main; main()" gateway
+        )
     )
     call :write_portable_event launcher gateway-start observed
     timeout /t 2 /nobreak >nul
@@ -482,6 +488,11 @@ pause
 goto :show_advanced
 
 :run_hermes
+if exist "%PORTABLE_ROOT%\scripts\shell-update-start.mjs" (
+    "%RUNTIME_DIR%\node\node.exe" "%PORTABLE_ROOT%\scripts\shell-update-start.mjs" --legacy --root "%PORTABLE_ROOT%" -- %*
+    exit /b !errorlevel!
+)
+if exist "%PORTABLE_ROOT%\manifests\portable-release.json" exit /b 1
 if exist "%PORTABLE_ROOT%\workbench\scripts\legacy-hermes-entry.mjs" (
     "%RUNTIME_DIR%\node\node.exe" "%PORTABLE_ROOT%\workbench\scripts\legacy-hermes-entry.mjs" --root "%PORTABLE_ROOT%" -- %*
     exit /b !errorlevel!

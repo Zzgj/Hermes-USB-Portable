@@ -1,6 +1,7 @@
 import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createInterface} from 'node:readline';
+import {readFile} from 'node:fs/promises';
 import {portableWindowsOptions} from './portable-layout.mjs';
 import {createNativeEntryManager} from './native-entry-manager.mjs';
 import {createNativeEntryAdapters} from './native-entry-adapters.mjs';
@@ -24,9 +25,9 @@ export function legacyCommand(args){
  return ['-m','hermes_cli.main',...args];
 }
 
-export async function runLockedLegacyEntry({home,prepare,observe=()=>{}}){
+export async function runLockedLegacyEntry({home,prepare,observe=()=>{},initialLease}){
  let child,result,readyFailed=false;
- const manager=await createNativeEntryManager({home,adapters:{cli:{prepare:async value=>{
+ const manager=await createNativeEntryManager({home,initialLease,adapters:{cli:{prepare:async value=>{
   const prepared=await prepare(value);
   return {start:async()=>{
    child=await prepared.start();
@@ -43,9 +44,11 @@ export async function runLockedLegacyEntry({home,prepare,observe=()=>{}}){
  return readyFailed&&result.exitCode===0?1:result.exitCode;
 }
 
-export async function launchLegacy(args){
+export async function launchLegacy(args,{startupLease}={}){
  if(args[0]!=='--root'||!args[1]||args[2]!=='--')throw new Error('INVALID_LEGACY_ARGUMENTS');
  const root=resolve(args[1]),command=args.slice(3);
+ let release;try{release=JSON.parse(await readFile(join(root,'manifests/portable-release.json'),'utf8'));}catch(error){if(error.code!=='ENOENT')throw error;}
+ if(release?.shellProtocol!==undefined&&(release.shellProtocol!==1||!startupLease))throw new Error('SHELL_STARTUP_GUARD_REQUIRED');
  const dashboard=command[0]==='dashboard';
  if(dashboard&&!(command.length===1||(command.length===3&&command[1]==='--host'&&command[2]==='127.0.0.1')))throw new Error('LEGACY_COMMAND_UNSUPPORTED');
  const hermesArgs=dashboard?null:legacyCommand(command);
@@ -59,7 +62,7 @@ export async function launchLegacy(args){
   void stop().catch(()=>{console.error('停止尚未确认，请保留窗口和实例锁，输入 STOP 重试；不要拔盘。');}).finally(()=>{stopping=false;});
  };
  try{
-  return await runLockedLegacyEntry({home:options.home,prepare:async({home})=>{
+  return await runLockedLegacyEntry({home:options.home,initialLease:startupLease,prepare:async({home})=>{
    await assertPortableEntryGuard(root,home);
    if(dashboard)return adapters.dashboard.prepare({home});
    // Share the fixed-source/layout/env admission checks without launching the

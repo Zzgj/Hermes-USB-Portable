@@ -10,7 +10,7 @@ const operationReasons=new Set(['INSTANCE_LOCKED','LOCK_CREATE_FAILED','LOCK_INI
 // bodies remain unread by the native client; arbitrary exception text never leaves.
 const nativeOperationReasons=new Set(['WINDOWS_REQUIRED','NATIVE_BASELINE_UNSUPPORTED','SOURCE_REVIEW_REQUIRED','SOURCE_ENV_REQUIRES_REVIEW','NATIVE_ASSET_INVALID','INVALID_HERMES_LAYOUT','INSTANCE_LOCKED','INTERRUPTED_INSTALL_REQUIRES_RECOVERY','ENTRY_ADAPTER_UNAVAILABLE','DASHBOARD_NOT_READY','ENTRY_NOT_READY','ENTRY_BUSY','ENTRY_NOT_RUNNING','ENTRY_START_UNCONFIRMED','ENTRY_STOP_UNCONFIRMED','ENTRY_RELEASE_UNCONFIRMED']);
 
-export async function startControlServer({assets,startInstance,prepareLearn,readCatalog,prepareCapability,detectEntries,source,home,inspectEntries=inspectEntryCapabilities,nativeEntries}) {
+export async function startControlServer({assets,startInstance,prepareLearn,readCatalog,prepareCapability,detectEntries,source,home,inspectEntries=inspectEntryCapabilities,nativeEntries,shellUpdates}) {
  if(typeof startInstance!=='function'||!isAbsolute(assets))throw new Error('INVALID_CONTROL_OPTIONS');
  const root=await realpath(assets),token=randomBytes(32).toString('base64url');
  let origin,instance=null,busy=false,closing=false,pending=Promise.resolve();
@@ -35,6 +35,29 @@ export async function startControlServer({assets,startInstance,prepareLearn,read
    if(url.pathname.startsWith('/api/')){
     const incomingOrigin=request.headers.origin;
     if(!authorized(request)||(incomingOrigin!==undefined&&incomingOrigin!==origin)||(request.method==='POST'&&incomingOrigin!==origin)){json(response,403,{error:'FORBIDDEN'});return;}
+    if(url.pathname.startsWith('/api/shell-update/')){
+     if(!shellUpdates){json(response,404,{error:'UNAVAILABLE'});return;}
+     const action=url.pathname.slice('/api/shell-update/'.length);
+     if(!['status','installation','check','stage'].includes(action)||request.method!==(['status','installation'].includes(action)?'GET':'POST')){json(response,404,{error:'NOT_FOUND'});return;}
+     if(url.search||request.headers['transfer-encoding']||Number(request.headers['content-length']??0)!==0){request.resume();json(response,400,{error:'BODY_NOT_ALLOWED'});return;}
+     const project=value=>({phase:['idle','checking','available','no-release','staging','staged','failed'].includes(value?.phase)?value.phase:'failed',
+      currentVersion:/^bete\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(value?.currentVersion)?value.currentVersion:null,
+      latestVersion:/^bete\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(value?.latestVersion)?value.latestVersion:null,
+      reason:['SHELL_BOOTSTRAP_REQUIRED','SHELL_RELEASE_INVALID','SHELL_RELEASE_CHANGED','SHELL_DOWNLOAD_REFUSED','SHELL_DOWNLOAD_TOO_LARGE','SHELL_HASH_MISMATCH','SHELL_BUNDLE_INVALID','SHELL_LINK_REJECTED','SHELL_OPERATION_FAILED','SHELL_START_NOT_CONFIRMED'].includes(value?.reason)?value.reason:null});
+      if(action==='installation'){
+      if(typeof shellUpdates.installation!=='function'){json(response,404,{error:'UNAVAILABLE'});return;}
+      const value=await shellUpdates.installation();
+      if(closing||response.destroyed){if(!response.destroyed)json(response,503,{error:'UNAVAILABLE'});return;}
+      json(response,200,{status:['baseline','awaiting-start','control-ready','confirmed','restored','recovery-required','unknown'].includes(value?.status)?value.status:'unknown',version:/^bete\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(value?.version)?value.version:null});return;
+      }
+     if(action==='status'){json(response,200,project(shellUpdates.status()));return;}
+     if(busy){json(response,409,{error:'OPERATION_PENDING'});return;}
+     busy=true;pending=(async()=>{
+      try{const result=await shellUpdates[action]();if(!response.destroyed)json(response,closing?503:200,closing?{error:'UNAVAILABLE'}:project(result));}
+      catch{if(!response.destroyed)json(response,closing?503:409,{error:closing?'UNAVAILABLE':'SHELL_UPDATE_FAILED'});}
+      finally{busy=false;}
+     })();await pending;return;
+    }
     if(url.pathname==='/api/capabilities/catalog'&&request.method==='GET'){
      if(typeof readCatalog!=='function'){json(response,404,{error:'UNAVAILABLE'});return;}
      if(busy||instance?.state!=='ready'){json(response,409,{error:'NOT_READY'});return;}
@@ -225,10 +248,11 @@ export async function startControlServer({assets,startInstance,prepareLearn,read
  return {origin,token,close:()=>{
   if(closePromise)return closePromise;
   closing=true;
+  let shellCloseError;try{shellUpdates?.close();}catch(error){shellCloseError=error;}
   for(const controller of entryReads.keys())controller.abort();
   cancelHistory();
   closePromise=(async()=>{
-   let failure;
+   let failure=shellCloseError;
    try{await pending;await Promise.allSettled([...historyReads.values(),...entryReads.values()]);if(instance){await instance.stop();instance=null;}}catch(error){failure=error;}
    // A failed instance stop must not retain an unusable HTTP listener.
    try{

@@ -1,5 +1,5 @@
 import {mkdir,realpath,lstat,writeFile,readFile,unlink,rmdir} from 'node:fs/promises';
-import {join,isAbsolute} from 'node:path';
+import {join,isAbsolute,dirname,basename} from 'node:path';
 import {randomUUID} from 'node:crypto';
 
 // Atomic mkdir arbitrates cooperating managers. Existing locks are never reclaimed
@@ -7,6 +7,15 @@ import {randomUUID} from 'node:crypto';
 export async function acquireInstanceLock(runtimeRoot) {
  if(!isAbsolute(runtimeRoot))throw new Error('LOCK_ROOT_MUST_BE_ABSOLUTE');
  const root=await realpath(runtimeRoot),directory=join(root,'.p2-manager-lock');
+ // Protocol-enabled portable roots share the immutable lock record, including
+ // reboot evidence. Legacy homes retain their existing non-reclaimable format.
+ if(basename(root)==='data'){
+  let release;try{release=JSON.parse(await readFile(join(dirname(root),'manifests/portable-release.json'),'utf8'));}catch(error){if(error.code!=='ENOENT')throw error;}
+  if(release&&Object.hasOwn(release,'shellProtocol')){
+   if(release.shellProtocol!==1)throw new Error('SHELL_BOOTSTRAP_REQUIRED');
+   const {acquireLegacyStartup}=await import('../../scripts/shell-update-core.mjs');return acquireLegacyStartup(dirname(root));
+  }
+ }
  try{await mkdir(directory,{mode:0o700});}catch(error){
   if(error.code==='EEXIST')throw new Error('INSTANCE_LOCKED');
   throw new Error('LOCK_CREATE_FAILED');

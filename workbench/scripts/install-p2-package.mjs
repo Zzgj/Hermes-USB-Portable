@@ -23,6 +23,13 @@ export async function installP2Package(packageRoot,target,{apply=false}={}){
  const overlap=(base,path)=>{const rel=relative(base,path);return rel===''||(!rel.startsWith('..')&&!isAbsolute(rel));};
  if(overlap(packageRoot,target)||overlap(target,packageRoot)||target===dirname(target))throw new Error('INSTALL_TARGET_INVALID');
  if(!(await info(join(target,'launch.bat')))?.isFile())throw new Error('PORTABLE_TARGET_REQUIRED');
+ // Protocol-1 editions must use the transactional shell updater. Keep the old
+ // package and recovery required-file sets unchanged for pre-protocol editions.
+ const releasePath=join(target,'manifests/portable-release.json');await noLinks(releasePath);
+ if(await info(releasePath)){
+  if(!(await info(releasePath)).isFile()||(await info(releasePath)).size>4096)throw new Error('SHELL_UPDATER_REQUIRED');
+  if(JSON.parse(await readFile(releasePath,'utf8')).shellProtocol!==undefined)throw new Error('SHELL_UPDATER_REQUIRED');
+ }
  const marker=join(target,'logs','diagnostics','p2-install-active.json');
  await noLinks(marker);if(await info(marker))throw new Error('INTERRUPTED_INSTALL_REQUIRES_RECOVERY');
  await noLinks(join(packageRoot,'p2-package.json'));

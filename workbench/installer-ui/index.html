@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Hermes USB · 安装向导</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳转至安装向导</a>
+  <div class="shell">
+    <header class="site-header">
+      <div class="brand">
+        <svg class="brand-mark" width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="12" stroke="currentColor"/><path d="M12 11v18m16-18v18M12 20h16m-8-9v5m0 8v5" stroke="currentColor" stroke-width="2"/></svg>
+        <div><p class="brand-name">HERMES <span>USB</span></p><p class="brand-caption">PORTABLE INSTALLER</p></div>
+      </div>
+      <div class="header-meta"><span class="version-label">版本 <span id="version">读取中</span></span><span id="connection" class="offline" role="status">待连接</span></div>
+    </header>
+
+    <main id="main">
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">LOCAL SETUP / 本地安装</p>
+        <h1 id="page-title">准备好，你的随身工作空间。</h1>
+        <p class="intro-description">配置安装位置，查看真实进度。每一步都有记录，每一次继续都有依据。</p>
+        <p id="platform-note" class="platform-note">平台待确认，连接服务后读取环境信息。</p>
+      </section>
+
+      <div class="workspace">
+        <section class="panel settings-panel" aria-labelledby="settings-title">
+          <div class="panel-heading"><p class="eyebrow">01 / CONFIGURATION</p><h2 id="settings-title">安装设置</h2><p class="muted">确认路径与操作方式后再开始。</p></div>
+          <form id="install-form">
+            <div class="field"><label for="mode">操作方式</label><select id="mode" name="mode"><option value="INSTALL">全新安装</option><option value="RESUME">继续未完成的安装</option></select></div>
+            <div class="field"><label for="target">目标目录 <span class="required-label">必填</span></label><input id="target" name="target" type="text" required autocomplete="off" spellcheck="false" aria-describedby="target-help" placeholder="例如 G:\Hermes-Test-009"><p id="target-help" class="field-help">新装请选择尚不存在的目录，父目录必须存在；续装填写原失败目标。不会覆盖已有安装。</p></div>
+            <div id="resume-row" class="field" hidden><label for="resume-work">未完成安装的工作目录</label><input id="resume-work" name="resume-work" type="text" autocomplete="off" spellcheck="false" aria-describedby="resume-help" placeholder="输入原安装工作目录的完整路径"><p id="resume-help" class="field-help">使用上次安装记录中的工作目录，不能恢复旧版本。</p></div>
+            <div class="field"><label for="proxy">网络代理 <span class="optional-label">可选</span></label><input id="proxy" name="proxy" type="text" autocomplete="off" spellcheck="false" aria-describedby="proxy-help" placeholder="例如 http://127.0.0.1:7897"><p id="proxy-help" class="field-help">填写本机 Clash 的 HTTP/Mixed 地址，以实际端口为准；不含账号密码，留空直连。</p></div>
+            <label class="consent-label" for="consent"><input id="consent" name="consent" type="checkbox" required><span>我同意安装过程中联网下载与构建依赖，并保留旧目录，不直接覆盖已有安装。</span></label>
+            <p id="form-error" class="form-error" role="alert"></p>
+            <div class="form-actions"><button id="start" type="submit" class="button-primary">开始安装</button><button id="close" type="button" class="button-secondary">关闭安装器</button></div>
+          </form>
+          <aside class="safety-note" aria-label="安装安全提示"><span class="note-symbol" aria-hidden="true">i</span><div><strong>操作边界，始终清楚</strong><p>关闭页面不会取消安装。断线不是已停止，请重新连接确认状态。</p><p>不清锁、不覆盖；继续安装不能恢复旧版本。</p></div></aside>
+        </section>
+
+        <div class="progress-column">
+          <section class="panel progress-panel" aria-labelledby="current-title">
+            <div class="progress-heading"><p class="eyebrow">02 / LIVE PROGRESS</p><span class="live-caption">安装进度</span></div>
+            <div class="current-summary" aria-live="polite" aria-atomic="true"><h2 id="current-title">等待开始</h2><p id="current-description">连接安装服务后，确认左侧设置并开始安装。</p></div>
+            <div class="progress-visual"><div id="current-track" aria-label="当前安装进度"><div id="current-fill"></div></div><p id="measurement">尚无进度数据</p></div>
+            <dl class="progress-stats"><div><dt>阶段进度</dt><dd><span id="phase-count">待开始</span></dd></div><div><dt>已用时间</dt><dd><span id="elapsed">待开始</span></dd></div></dl>
+          </section>
+
+          <section class="panel stages-panel" aria-labelledby="stages-title"><div class="section-heading"><div><p class="eyebrow">EXECUTION MAP</p><h2 id="stages-title">分阶段进度</h2></div><span class="section-caption">按实际执行状态更新</span></div><section id="stages" aria-label="安装阶段列表"></section><p class="stages-placeholder">连接后显示安装阶段，尚未开始执行。</p></section>
+
+          <section id="result" class="panel result-panel" hidden aria-labelledby="result-title"><p class="eyebrow">INSTALLATION RESULT</p><h2 id="result-title">安装结果</h2><pre id="result-detail" tabindex="0" aria-label="安装结果详情"></pre><button id="resume-button" class="button-secondary" type="button" hidden>继续安装</button></section>
+        </div>
+      </div>
+
+      <section class="panel events-panel" aria-labelledby="events-title"><div class="section-heading"><div><p class="eyebrow">03 / ACTIVITY LOG</p><h2 id="events-title">运行记录</h2></div><span class="section-caption">仅显示服务返回的实际事件</span></div><ol id="events" aria-label="安装事件记录" aria-live="polite" aria-relevant="additions"></ol><p class="events-placeholder">暂无运行记录。安装事件将在此处显示。</p></section>
+      <noscript><p class="noscript-note" role="alert">此向导需要启用 JavaScript 才能连接本地安装服务和提交安装操作。</p></noscript>
+    </main>
+    <footer class="site-footer"><span>HERMES USB / 安装工作台</span><span>真实状态 · 保留旧目录 · 安全继续</span></footer>
+  </div>
+</body>
+</html>

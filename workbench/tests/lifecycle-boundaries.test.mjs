@@ -25,13 +25,15 @@ test('actual launcher shutdown keeps retry controls after failure and closes the
  const tree=ts.createSourceFile('launch-managed.mjs',text,ts.ScriptTarget.Latest,true,ts.ScriptKind.JS),found=[];
  function visit(node){if(ts.isVariableDeclaration(node)&&node.name.getText(tree)==='shutdown')found.push(node.initializer.getText(tree));ts.forEachChild(node,visit);}visit(tree);
  assert.equal(found.length,1);
- let attempts=0,closed=0;const proc=new EventEmitter(),logs=[];
- const shutdown=new Function('control','input','process','console',`let stopping=false;const shutdown=${found[0]};return shutdown;`)(
-  {close:async()=>{if(++attempts===1)throw new Error('synthetic');}},
-  {close:()=>{closed++;}},proc,{log:()=>logs.push('stopped'),error:()=>logs.push('unconfirmed')});
+ let attempts=0,closed=0,releases=0;const proc=new EventEmitter(),logs=[],order=[];
+ const shutdown=new Function('control','input','process','console','shellSession',`let stopping=false;const shutdown=${found[0]};return shutdown;`)(
+  {close:async()=>{order.push('control');if(++attempts===1)throw new Error('synthetic');}},
+  {close:()=>{closed++;order.push('input');}},proc,{log:()=>logs.push('stopped'),error:()=>logs.push('unconfirmed')},
+  {release:async()=>{releases++;order.push('lease');}});
  proc.on('SIGINT',shutdown);proc.on('SIGTERM',shutdown);
- await shutdown();assert.equal(closed,0);assert.equal(proc.listenerCount('SIGINT'),1);
- await shutdown();assert.equal(attempts,2);assert.equal(closed,1);assert.equal(proc.listenerCount('SIGINT'),0);
+ await shutdown();assert.equal(closed,0);assert.equal(releases,0);assert.equal(proc.listenerCount('SIGINT'),1);
+ await shutdown();assert.equal(attempts,2);assert.equal(closed,1);assert.equal(releases,1);assert.equal(proc.listenerCount('SIGINT'),0);
+ assert.deepEqual(order,['control','control','lease','input']);
  assert.deepEqual(logs,['unconfirmed','stopped']);
 });
 

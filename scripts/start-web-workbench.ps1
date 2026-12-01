@@ -5,6 +5,18 @@ if ([Environment]::OSVersion.Platform -ne [PlatformID]::Win32NT) { throw 'Window
 $Root = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Root)
 $launcher = Join-Path $Root 'launch.bat'
 if (-not (Test-Path -LiteralPath $launcher -PathType Leaf)) { throw 'Portable launcher not found.' }
+$bootstrap = Join-Path $Root 'scripts/shell-update-start.mjs'
+$node = Join-Path $Root '.cache/runtimes/windows-x64/node/node.exe'
+if (Test-Path -LiteralPath $bootstrap -PathType Leaf) {
+    # Immutable admission takes the instance lock before importing the coordinator.
+    & $node $bootstrap --legacy --root $Root -- dashboard
+    exit $LASTEXITCODE
+}
+$releasePath = Join-Path $Root 'manifests/portable-release.json'
+if (Test-Path -LiteralPath $releasePath -PathType Leaf) {
+    $release = Get-Content -LiteralPath $releasePath -Raw | ConvertFrom-Json
+    if ($release.PSObject.Properties.Name -contains 'shellProtocol') { throw 'SHELL_BOOTSTRAP_REQUIRED' }
+}
 $coordinator = Join-Path $Root 'workbench/scripts/legacy-hermes-entry.mjs'
 if (Test-Path -LiteralPath $coordinator -PathType Leaf) {
     # P2 owns the complete Job and shared home lock; do not wrap it in taskkill.

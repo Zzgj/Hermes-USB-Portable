@@ -1,5 +1,314 @@
 # P2 当前进度与任务
 
+## P2-INSTALL-25：独立EXE安装窗口（开发侧交付完成，已获用户成功使用反馈）
+
+源码同步范围：用户最终指定beta-1.0.0，保留main；旧开发/交付/证据分支先归档为archive/pre-beta-1.0.0/下同名标签，新分支推送及归档回读后再删除。当前上传范围为98个已验证快照内的新增/修改文件（含当前进度与AI接手指南文档）；本地旧实验evidence目录及撤回的legacy-inspect源码/测试保留不上传，不删除未知WIP。此项仅Git源码整理，不改变原ZIP或release_ready。
+
+2026-12-02用户反馈：bete0.0.10“成功使用”。记为用户报告的实机成功反馈；未提供逐项验收清单，不推定同包续装、异常退出、更新回退或全部跨实例场景已通过。用户要求创建GitHub新分支保存当前修改并精简旧分支；本次发布范围为已验证交付快照的源码/测试及当前进度文档，不包含个人配置、运行时、旧实验快照或已撤回的installer-legacy-inspect。固定ZIP不变，不创建正式Release。
+
+收口状态：最终r2静态审查deleg_55a41b21通过，明确修正初审遗漏的resources父目录问题；lead收到后重核325冻结文件、最终ZIP及七命令记录身份一致。独立审查仅静态，不冒充测试。交付为桌面Hermes-Portable-Deliveries/bete0.0.10-win10-754c2b13/bete0.0.10.zip，331475948字节，SHA256 6dc90f1dad45085caa9fe5e81d5975c70bd57add703c1d3e7e965abc7e2db491。本地无历史源码754c2b13b97d38f0e73627b0a785a0511d6e633d，冻结身份346df1aac34709fa778be0d1352d359210b907f3c61ec72e2b9e2983fbf794c2；325文件包含在已核bundle，未push或正式发布。侧车verification.json与交付说明.md已保存；包内进度文档为收口前快照，不为补历史文字重建ZIP。
+
+实际证据：最终ZIP CRC/6281成员/6280清单、6181原runtime文件、72个Electron供应商投影文件、6个供应商归档、11模块入口闭包及x64 GUI PE头均通过。ZIP提取源码npm test为726项723过3跳；Python打包21过、worker12过3Windows跳、配置4过、桌面PE3过，validate19组件与TypeScript/Vite build均exit0，源码未漂移。实际包宿主Linux Electron合成安装四项及实际main无安装启动/正常关闭另一次检查均exit0、error=null、closed=true，随后完整包文件集合/摘要未变；不把headless截图用于进度演示或Windows验收。证据唯一位于profile scratch installer-desktop-nxnz_evy：final-verification.json、candidate-r2-delivery-identity.json、extracted-final-checks、native-packed、native-packed-entry。
+
+保留失败：首轮完整制包在app.mkdir()因resources父目录不存在报ENOENT，已修parents=True并重制成功；首次最终核验未考虑原builder对VBS的CRLF投影而失败，修核验器后通过，ZIP未改。旧制包日志delivery-3dbvf1lu/build.log、verify-final-failed-vbs.py及原生失败记录均保留。以下为本批实施/批准范围和历史状态，不再代表待执行任务。下一门仅Windows实际启动/安装/同包续装；保留旧现场，不重建已核验包。
+
+用户明确选择独立窗口方案并要求继续，沿用安装前端任务相关操作授权。核心由lead实现：固定Electron宿主、隔离renderer、精确回环路由、安装期拒绝关窗、确认服务退出后关闭、单包单实例、关闭Promise及桌面制包器。bete0.0.10保留既有Python解析修复和同包恢复门，旧ZIP与失败现场不动，不支持跨版本续装，不发布Release。基线dev/lead cc71e98711fa8c11385ea04a14fb1ecc112105b0加既有WIP；原现场快照与失败日志保留在profile scratch installer-desktop-nxnz_evy。
+
+本批收尾范围：冻结白名单源码，隔离执行npm test、三个既有Python测试组及桌面制包测试、validate/build、真实Linux Electron窗口合成回调验证；用已核本地运行时制新ZIP，检查CRC/全清单/供应商字节/固定Git bundle及入口闭包，再对提取源码执行回归。只创建scratch/新交付目录和自有测试进程，不联网安装依赖、不运行Windows真实安装、不改真实实例。保留失败记录，不无限重试。独立静态审查与最终包验收未完成前不报交付成功。
+
+历史原生测试：native-1/2 sandbox准备失败，native-3在主模块顶层await app.ready时超时；已撤入口顶层等待。native-4退出0不能证明用例通过，随后修正错误退出；native-5功能检查完成但headless显示为1px，截图不可作可视化证据。当前测试夹具明确提供1280x900虚拟显示边界并拒绝空截图，后续功能验证结果见上方收口记录，截图不作进度验收。Linux测试专用sandbox helper使用已有系统helper，不放宽交付renderer沙箱。Windows启动、完整安装/监督/续装及应用签名仍未验收；release_ready=false。
+
+## P2-INSTALL-24：本机图形安装向导（开发侧交付完成，Windows待验）
+
+交付收口：deleg_d8ecbd2c限定静态审查通过，无确定阻塞；审查未执行测试。收到结果后lead重核316冻结源码与交付固定提交一致、ZIP摘要不变。候选目录的三个dist构建产物不在清单中，已核固定提交路径集严格等于316项，未把这些产物夹带进源码bundle。交付目录已写verification.json、交付说明.md及三张明确标注合成验证的界面截图。bete0.0.9可交Windows图形安装测试；Windows原生启动/完整安装与续装仍待验。下段审查“待回交”由本条关闭，不重复测试或制包。
+
+本轮收口候选：保留继承的candidate-r1/r2/r3/r4/final及所有失败日志。无在途HTML/CSS写者，live roster核对为空；接手工作区与candidate-final清单315文件一致。lead补各阶段独立进度条和断线停止动画，并实际复现/修正HTTP请求体读取期间关闭服务仍可启动任务：100-continue握手回归旧代码返回202（预期409）退出1；body await后再次检查closing，最终全回归通过。新快照delivery-candidate，316文件identity a8ca01bb65eb9eee974e8412c5fbac0c44632dfff936390bfd45240eb2bad19c。核心改动由lead执行；已派只读独立审查deleg_d8ecbd2c，待回交，不提前放行。
+
+实际制品：本地无历史提交c9700cb111bb5ebba838d382d32038bfb86b8295，桌面Hermes-Portable-Deliveries/bete0.0.9-win10-c9700cb1/bete0.0.9.zip，172996288字节，SHA256 f1aada32e6785ead321caf9e0ebf0872fe3aaa90b0ac10fb0e3b81920b811eed。最终ZIP CRC、6204成员/6203清单、316源码、6181runtime、5供应商归档、真实bundle检出、HTML/CSS/JS及VBS/BAT入口字节均通过。ZIP提取源码实际执行npm test（721项718过/3跳）、Python打包21过/worker12过3Windows跳/配置4过、validate19组件及TypeScript/Vite build，六命令exit0；源码及ZIP回读未漂移。
+
+真实Chrome+回环HTTP合成安装器检查：冻结源码和最终ZIP中实际服务/页面各通过9项，含未确认不安装、真实回调计数进度、分阶段条、未知总量、刷新不重发、断线未知/停动画、脱敏失败、再次确认续装、390px无横向溢出和关闭自有服务，退出0、cleaned=true。明确是替身安装回调，不是Windows依赖安装。已直接查看浏览器截图，界面深色薄荷绿、左配置右进度，截图标明合成验证。证据唯一位于profile scratch installer-gui-65w9z95e：delivery-candidate-identity.json、delivery-identity.json、final-verification.json、extracted-final-checks、browser-delivery、browser-packed。旧r1全回归失败及r2/r3浏览器失败保留，不算本次通过。Windows VBS/Explorer、完整安装/续装仍待实机，release_ready=false。
+
+用户明确要求简约科技感前端与分部分实时进度，并授权本任务全部相关操作；本次产品范围优先级覆盖此前“先Windows验收再UI”的顺序，但不关闭Windows安装门。保留bete008及G盘旧现场。当前dev/lead基线cc71e98711fa8c11385ea04a14fb1ecc112105b0加既有WIP，307文件已备份到profile scratch installer-gui-65w9z95e/before；未fetch/push。核心本机HTTP/状态投影/真实进度接线由lead亲自实现；仅HTML/CSS展示由deleg_03d76571独立文件范围负责。
+
+范围：零新增依赖的静态安装UI+包内Node本机服务，复用installOnlineExperiment及原监督/恢复门；随机会话令牌、严格Host/Origin、单次确认/防重复、断线未知、禁止运行中关闭服务，不提供未经验证的取消/清锁。八阶段状态、文件实际计数、Git工具进度、无总量不估算百分比。VBS无控制台入口和GUI BAT备用入口，不冒称原生EXE；只监听127.0.0.1，不开放远程监听。新增bete009候选，不支持跨版本恢复。
+
+本批集中验证：冻结源码后node --test tests/installer-gui.test.mjs tests/online-install.test.mjs及npm test；Python打包/worker/config测试；npm run validate/build；显式INSTALLER_GUI_BROWSER_APPROVED=1的真实浏览器+回环HTTP合成安装器交互（生产页面，无真实依赖安装）；固定源码本地制包及最终ZIP字节/供应商/项目bundle/图形资源闭包校验。最多三轮同范围修复复验。只使用已有依赖/Chrome，写profile scratch和新交付目录，不触碰真实实例、不运行模型、不发布、不覆盖旧ZIP。Windows VBS/Explorer启动及真实联网安装仍待实机验收，不能以合成浏览器替代。
+
+## P2-INSTALL-23：Python解析策略与缓存写入修复（开发侧交付完成，Windows待验）
+
+交付收口：deleg_3a6a7bf4限定独立静态审查通过，无确定阻塞；审查未执行测试，不把lead回归计为审查方自测。收到结果后lead再次核对受审307源码与交付源码清单一致、ZIP摘要不变。同目录已写交付说明.md与verification.json，明确新装/同包续装、旧G盘保留及Windows待验。bete0.0.8作为开发侧已验证的安装测试包交付，不宣称已解决旧现场唯一根因或Windows安装已通过；下段“审查待回交”记录由本条关闭。
+
+2026-11-30接续：重核candidate-r1全部307源码与清单、工作区一致，冻结身份ba5cbaca8572013a005f608f7871deec21cdc44326cedd2cda03233e5a52cfd0。保留既有实现及日志，未覆盖其他WIP。本轮用已有Python3.11.15和uv0.11.13对固定内核真实pyproject/uv.lock离线核验：旧UV_NO_CONFIG=1触发移除exclude-newer后的重解析，因空缓存exit1；显式策略lock --check exit0（255 packages），元数据前后不变。证据pinned-lock-final-results.json。它证明固定元数据配置修复，不是Windows/包内uv0.11.19完整安装通过，也不是用户旧失败的直接stderr证据。
+
+本轮实际生成本地无历史交付提交cdbb7259230d6bc0b81818972ef7e8e8b2d4ec3b，未改主工作区HEAD、未push。ZIP：桌面Hermes-Portable-Deliveries/bete0.0.8-win10-cdbb7259/bete0.0.8.zip，172947718字节，SHA256 0a8d9e73fa33dd25834f4a6645f2cc1350a2439ccf1649d87964ac48db1f659d。最终ZIP CRC/6197成员/6196清单文件/307源码/6181runtime/5供应商归档与真实bundle检出全部通过。从最终ZIP提取源码重新执行：Node709项706过/3跳，Python包21过、worker12过/3Windows跳、配置4过，validate19及TypeScript/Vite build均exit0；源码与ZIP复核未漂移。证据均在profile scratch installer-python-repair-iw4kjksl：delivery-identity.json、final-verification.json、extracted-final-checks。独立只读审查deleg_3a6a7bf4已派出，待回交后决定交付；本包仅新装及同包合格失败续装，不修复/覆盖旧G盘现场，Windows真实安装尚待验收，release_ready=false。以下实现阶段的“未测试/未制包”保留为历史，不代表本段当前状态。
+
+当前请求：用户暂不能继续Windows诊断，要求修复Python依赖安装并给可安装文件。沿用前面报备的集中修复/隔离回归/构建/制包范围，最多三轮同范围修复复验，不安装本机新依赖、不调用模型、不修改真实实例、不覆盖旧ZIP、不发布Release。新源码身份冻结后再执行完整矩阵及独立审查。Windows实际依赖安装仍保留待验，不能宣称已修好用户现场。
+
+现场证据：bete007两层退出已确认，python-dependencies/COMMAND_FAILED/1，恢复blocked；用户只读差异记录total=117、shown=30，其中29修改/1新增均为运行时Python Lib/__pycache__，其余未显示。禁止直接豁免所有pyc或修改checkpoint。旧工作区305文件投影已备份于profile scratch installer-python-repair-iw4kjksl/before；接手仅三份文档与007交付不同，没有覆盖其他继承WIP。
+
+已执行缺陷调查：读取固定内核28044757aabd34010bd9f5f3e3f82b0906b46241的pyproject.toml及uv.lock；存在exclude-newer=14 days和逐包例外。已有uv0.11.13在无依赖合成项目离线运行：正常生成锁exit0，UV_NO_CONFIG=1下lock --check退出1（明确 removal of global exclude newer），显式配置退出0。日志synthetic-config-results.json。固定真实元数据的lock --check因本机只有Python3.14.4、内核要求<3.14退出2，未到锁核验，不当作产品缺陷。未安装新解释器或执行实际依赖安装。uv0.11.19上游解释器探测源码使用-I -B；本次禁止写缓存还须覆盖自己的版本探测及继承构建环境。
+
+已写候选：installer-python-config.py把固定源码的三类uv策略精确投影为独立TOML；组装器使用显式UV_CONFIG_FILE、UV_NO_CONFIG=false并保留--locked/--extra all；PYTHONDONTWRITEBYTECODE=1、自己Python调用-I -B、UV_LINK_MODE=copy。worker修正真实uv“lockfile at … needs”分类，并补配置/安装失败类别；恢复拒绝固定原因保留到outcome及外层回执。新增/补充Python配置、worker、生产组装调用和缓存仍受保护回归。候选版本bete0.0.8，不含旧reader；仅新装/同包续装，跨版本恢复未实现。测试、独立审查及最终ZIP核验待执行；新包尚不存在。
+
+## 历史 P2-INSTALL-22：依赖错误诊断与受控续装（bete007实机失败，停止沿用可安装结论）
+
+本批交付收口：deleg_cff38eaf限定静态复审通过，旧识别撤回、安装器依赖闭包、同包续装入口及指南核心流程无已知执行安全阻塞。lead收到结果后再次核对305份受审源码摘要及最终ZIP SHA256一致；侧车verification.json与交付说明.md已更新通过状态，ZIP字节未变。bete0.0.7可作为Windows新装及同包续装验收测试包交付；非正式发布，旧bete006现场保留、不恢复不覆盖，Windows/真实依赖/Clash仍待验收。包内指南.events简写已在外部说明纠正；包内旧进度“当前”字样属于冻结快照历史，外部说明明确本次状态。下方“复审在途”已由本段结论替代。
+
+用户已批准本批完整验证及制包。接续发现同一冻结源码已有checks-1全矩阵exit0日志、本地无历史提交415146344e27d2c1811feaa1f625b69ae172505d和bete0.0.7 ZIP；保留原产物未覆盖。新runner首次因checks-1目录已存在在执行测试前退出1，属防覆盖触发，不记产品测试失败。随后lead实际补做最终ZIP独立核验exit0及提取源码全矩阵（extracted-checks）：Node707项704通过/3跳过/0失败，Python包21通过、worker12通过/3Windows跳过，validate19组件、TypeScript/Vite build均exit0；执行后源码清单无漂移。完整记录在profile scratch installer-bete007-bsabqyya/final-verification.json及extracted-checks/results.json和0至4.log。没有依赖安装、联网下载、模型或Windows实例操作。
+
+实际制品：桌面Hermes-Portable-Deliveries/bete0.0.7-win10-41514634/bete0.0.7.zip，172939602字节，SHA256 ef9152fa2579e4303e906c8be57e4e89e130f5b653629f6b52141673a71d89d4。CRC/完整路径命名空间/6197 ZIP成员与6196清单文件/305源码/6181运行时/5份供应商归档及真实bundle检出全部通过；最终ZIP提取后的测试与构建已实际执行，不只验证仓库源码。交付目录另有verification.json及交付说明.md；后者澄清包内指南简写.events实际为progress.json.events。未改ZIP字节，无真实Release发布；Windows/真实npm和uv/Clash/完整安装与同包续装仍待实机验收。限定静态审查最终回交deleg_cff38eaf在途，尚未给出最终交付放行通知。下方“待批准/未制包”属历史。
+
+交付范围已由用户明确选择：先交付新安装及同包续装，旧bete006现场继续保留。本批候选bete0.0.7撤回旧识别import/CLI选项及bootstrap清单，交付源码不含旧识别模块和专用测试；工作区及接管备份仍保留原文件，不声称修复了旧reader或实现旧恢复。更新新装/RESUME步骤及attempt回执说明，新增撤回入口断言。固定305源码位于profile scratch installer-bete007-bsabqyya/source，身份8c902921a4edbf83ab9f804e9bf02d048b6a2d1e682ec3ac229022a40449265f，source-identity.json记录完整文件。deleg_1c439adc只读交付差异审查已派发。
+
+新集中批次已报总监：npm test/validate/build，Python在线打包helper+caller和worker测试，复用已有依赖及锁定归档，隔离本地Git固定、build-online-package.py制包，最终ZIP完整性/路径/供应商字节/真实bundle检出及提取后安装续装回归，同范围最多三轮修复复验；预计数分钟至数十分钟，可能启动合成回环服务，不安装依赖/联网下载/模型/真实实例/远程发布。确认界面timed_out，未收到批准，新批测试及制包尚未执行，尚无新ZIP。不要把上一候选测试结果转记为本候选通过；等待用户批准该报备批次即可继续，不重复询问已明确的新装交付范围或写者接管。
+
+旧识别审查已回交（deleg_501d1d99）：需返工。lead只读重核当前识别模块与在线入口摘要均与审查candidate-1一致，并确认record的逐级lstat与完整路径open分离；末级O_NOFOLLOW不能绑定已检查的祖先，存在并发替换祖先后的越界读取缺口，路径式readdir也未绑定对象。本次未执行竞态复现，不宣称用户现场遭遇该问题。INSPECT-LEGACY不得交付或用于用户真实目录，已有77项等通过结果不覆盖此功能。修复限定为平台合格的句柄/描述符相对无跟随读取；无法提供的平台应在目标文件打开前拒绝，不扩大为旧恢复执行器。另需明确CLI退出契约：当前recognized-blocked/blocked/cancelled均正常返回且默认exit0，仅表示程序返回，不能当作检查通过或可恢复；需补真实CLI分支与竞态读取计数回归并单独报批。审查确认安全投影、永不授予续装、CLI不落入安装分支及bootstrap闭包无新增漏项，旧记录形状与bete006生成源码相容；Windows/终端/最终归档行为均未验证。生产未改，未新增执行；下段“审查在途”已由本结论替代。
+
+接管与集中验证：用户在发现r3以外源码变化后明确“接管”，已接管保留全部现有文件。新发现的改动是旧bete006只读识别模块installer-legacy-inspect.mjs及测试，以及在线CLI INSPECT-LEGACY分支、builder/bootstrap清单接线；并不是可恢复旧现场的执行器。其返回始终resumeAllowed=false，不补造checkpoint、不运行旧脚本。旧版实际续装仍未实现。
+
+本批实际执行此前报备的三条集中命令（五组Node、worker Python、builder Python），使用现有解释器、profile scratch隔离夹具，无联网/依赖安装/真实模型/Windows现场操作。固定源码460文件，HEAD仍cc71e98711fa8c11385ea04a14fb1ecc112105b0加WIP；快照身份4a260298c6031c8de5b19e157f94c1821a1fd301edd67e4bdad98bc599311f74，路径profile scratch installer-takeover-iy7mh7yu/candidate-1；运行前摘要核对、运行后快照及工作区全清单核对无漂移（本段证据文档编辑在核对之后）。Node77/77通过，worker15项中12通过/3Windows跳过，builder8/8通过，三个命令各自exit0，首轮无失败无需重跑。完整命令、退出码及日志在candidate-1-logs/results.json和0.log/1.log/2.log。测试仅证明隔离夹具及部分本机执行器路径，uv/npm/Git下载是替身，不代表Windows安装或真实依赖产物兼容。
+
+接管新增的installer-legacy-inspect.test.mjs不在此前五组Node测试范围，本次未执行，不能计入77项。新增识别模块/CLI/bootstrap的独立只读审查deleg_501d1d99已派发；恢复模块沿用相同字节r3的三项源码整改静态通过结论。当前状态：新协议集中隔离回归通过；新增旧现场只读识别待独立审查及专项验证；旧现场续装执行器未实现；Windows/U盘和真实依赖验证未完成，无新ZIP/提交/推送/发布。下方“测试待批准/未执行”均为此前记录，由本段实际执行证据替代，不能沿用到本候选。
+
+candidate-r3独立复审deleg_3825ac64已回交：三项整改源码复审通过，未发现新增明确阻塞；实际恢复及npm/Windows行为仍待验证。审查方报告已核对固定manifest全部文件摘要；lead另外只读核对当前恢复模块SHA256为36e63a3f90d4e0eaf05663274346aac58118c219bd0cde5dc4df40b5be06c520，与r3记录一致。此结论仅关闭r2三项源码整改审查，不是测试通过或实盘放行；双方均未执行本批测试。集中测试仍待总监批准，旧bete006兼容仍未实现，无新交付包。下方“复审已派发”为此前记录。
+
+本轮修复已写入（未测试）：目标检查改为完整允许路径树，拒绝固定树外的额外文件/目录；固定快照同时记录空目录，生成目录根不能被普通文件替代。恢复检查补work/tmp、work/profile普通非链接目录，以及empty-npmrc空普通文件检查。生成依赖链接不再全部拒绝：仅允许同一生成树内指向普通文件的链接，或名称与固定web/package.json一致、精确指向内核web目录的workspace链接；不递归跟随链接，拒绝越界、根替换、目录循环和错名workspace链接。该实现是有界文件系统检查，不是对恶意同权限进程的原子隔离，也未证明所有实际npm/uv产物兼容。对应新增回归源码覆盖额外文件/空目录、目录变文件、scratch/profile重定向、npm配置污染、workspace正确/错误链接、越界和循环、同树bin链接；bin符号链接用例在Windows显式跳过，不冒充原生验收。native组装夹具同步创建实际所需的scratch/profile/npmrc。
+
+当前固定候选candidate-r3，458文件身份56fbcd1a74432b95030396ed80d34c5f3137b15f924e12ff01bccaccab1538da；相对r2改动仅恢复模块、两份测试及进度/交接文档。生产核心由lead编写，deleg_3825ac64只读复审已派发，未授权测试。下方集中验证命令范围保持不变，执行候选须替换为candidate-r3并记录实际身份；目前仍待总监批准。没有执行测试/构建/依赖安装，无新ZIP，不修改bete006和用户Windows现场；旧bete006专用兼容恢复仍未实现。以下r2审查为历史阻塞依据，是否关闭由r3复审与适用测试判定，不能沿用旧结论或将源码修复写成验证通过。
+
+独立实现审查deleg_dbe3b20f已回交，结论“需返工”，不是通过。lead只读复核当前installer-recovery.mjs及执行路径：①固定树之外的src/.cache等普通额外文件仍未被完整路径白名单拒绝；②inspectRecovery未复核work/tmp，在线入口仍将其传给执行器mkdtemp，存在链接重定向写入缺口；③生成目录也拒绝全部链接，与workspace安装可能产生的目标内junction存在兼容冲突。前两项源码路径已确认，第三项实际固定依赖产物及Windows复现尚未验证，不能将假安装测试视为其证据。candidate-r2仅改测试回执路径，生产相同，仍受这些阻塞影响；不得交付或用于真实现场恢复。下一修复须明确目标完整允许命名空间、准备目录scratch类型检查及固定依赖合法链接契约，补相应回归后重新冻结身份。拟修复补丁首次因上下文不唯一被工具整体拒绝，无生产文件修改；尚未修复、未运行测试。上文/下文实现描述是意图和部分机制，不代表这些门禁已完整实现。原集中隔离测试申请仍待总监决定，若批准可用于缺陷复现和同范围修复验证，不构成实盘恢复许可。
+
+最新实现：lead新增installer-recovery.mjs并接入在线入口、组装器和联网包builder。候选加入显式INSTALL/RESUME选择；新协议包绑定完整清单摘要、项目提交、内核基线、运行时库存和目标，恢复前重核原材料与目标固定树（含Git元数据），允许限定生成目录但拒绝链接/额外固定文件/个人配置。每次attempt独占创建且只追加，领取新attempt即消耗旧资格；内层assembler二次独占领取，未知退出和缺记录不回退旧资格。仅内外监督均确认且非外层超时/监督异常的依赖或构建失败可发布resumable。恢复重跑依赖/检查/构建，跳过runtime复制和源码获取；payload、就绪发布和已完成实例拒绝恢复。旧bete006缺少协议记录仍明确拒绝，专用兼容恢复尚未实现，不能用新候选覆盖用户E:\hermes。
+
+新增回归源码覆盖有界诊断跨层、append-only资格消耗、并发领取、二次未知失败、不同包/库存/目标变更、链接、旧现场拒绝，以及在线协调器和真实组装函数的合成续装调用。测试中的Git/uv/npm为替身；尚未执行，不代表Windows续装通过。builder包含新增bootstrap模块；对既有回执路径fixture同步调整。固定候选位于profile scratch installer-resume-hq0kiwwl/candidate-r2，458文件身份eff730ee79047c37a6ffa84e64799fcdb86cc46abd7d4c5cb5e49ea10691f5ad（不是Git提交）。candidate-r1身份c5b6b98e26d0cde5300482247549d530fce053da18042859ec23feb56d98f088，仅相差online-install测试的一处回执路径；生产相同。独立只读实现审查deleg_dbe3b20f已派发，已同步r2差异，未授权其执行测试。
+
+待总监决定的集中验证：在candidate-r2/workbench运行 `node --test tests/installer-recovery.test.mjs tests/installer-network.test.mjs tests/experiment-command.test.mjs tests/native-experiment.test.mjs tests/online-install.test.mjs`、`python3 -I -B tests/test_experiment_command_worker.py`、`python3 -I -B tests/test_online_package_build.py`。使用现有解释器，TMPDIR限定profile scratch；会写隔离夹具/日志并运行合成子进程，不联网、不安装依赖、不调用模型、不动真实实例或旧ZIP、不制正式交付包。若批准，本批限定最多三轮同范围修复复验；新增范围再报。独立审查与测试均未关闭前不宣称已修好/可交付。
+
+用户回交bete0.0.6：更换电脑后运行时复制、库存、固定内核获取/检出/身份核对通过；用户判断原复制问题来自原电脑USB口。新失败在python-dependencies，COMMAND_FAILED/exit1，外层最终确认命令树退出；尚未取得具体依赖错误，不能认定代理或依赖兼容性为根因。用户已确认新电脑代理端口正确，要求修复诊断和失败后复用。
+
+本批接手：dev/lead HEAD cc71e98711fa8c11385ea04a14fb1ecc112105b0加继承WIP；只读核对origin/upstream与本地跟踪关系，未fetch/push。原456文件备份与SHA256清单在profile scratch installer-resume-hq0kiwwl/before及identity-before.json；接手时现有交付中可对照的workbench/scripts、tests字节无差异。保留旧ZIP及用户Windows现场，不读取凭据、不安装依赖、不更新真实实例。
+
+已修改诊断生产链：worker以有界重叠窗口扫描整个stderr，保留固定类别而非仅在退出时分析末尾8192字节；增加锁文件、可选依赖组、解析、平台、构建、下载类别，JS执行器与中文报告白名单同步。追加跨块/长日志/优先级/隐私/成功退出不误报回归源码。没有运行测试或构建；编辑工具自动lint不作为验证证据，历史通过数不继承。
+
+此前设计阶段：限定已确认退出的依赖/构建失败，重核安装身份、运行时和源码，独占恢复操作，保留缓存与中断启动屏障；未知退出、payload部分发布、任意已有实例不得放行。旧bete0.0.6没有新的恢复checkpoint，需单独解决兼容现场准入，不能把新版本协议直接套到用户E:\hermes。新协议调用已按顶部进展接通但未验证，当前无替换包，不建议用户重装。
+
+deleg_dc66945d只读设计审查已回交，非实现批准、未测试。lead对照已读实际源码确认：在线入口执行work/project内的固定组装器，旧project并无续装能力，不能用覆盖脚本破坏固定身份；内外两层失败/退出证明不能互相替代；旧failure/result独占创建且吞写失败，直接复用会保留旧尝试记录。实现门：完整包/项目/内核/库存/目标绑定，每次独立attempt，锁内先消耗旧恢复资格后执行，未知退出保留锁；验证将执行的目标副本与额外配置/可执行文件，不只校验原材料；仅依赖和构建失败允许恢复，payload及后续拒绝。旧bete006兼容须独立精确适配，不能伪造checkpoint、以PID消失补历史退出证明或直接运行旧目录脚本。
+
+诊断新增跨层回归源码：六种依赖类别经worker回执→JS执行器必须先有监督退出确认；六种类别均不授予自动代理回退权限，投影不包含原始stderr。首次补丁因定位上下文不唯一被工具拒绝，未修改文件；重读对应段后成功应用。仍未执行测试。
+
+## P2-INSTALL-21：运行时路径兼容与真实Git进度（开发侧收口，待Windows验收）
+
+deleg_6724ff68限定独立静态复审通过；保留非阻塞风险：progress.next写入/替换失败可能使该命令后续进度停更，不改变执行成败或退出证明。替换包bete0.0.6固定源码cd41974df8f12b91bd12436499347c94e996a2be，仅在已验源码上更新版本与说明。最终ZIP独立核验exit0，6196成员/6195清单文件，303源码、6181供应商runtime文件、五原归档及真实Git bundle检出均核对。路径桌面Hermes-Portable-Deliveries/bete0.0.6-win10-cd41974d/bete0.0.6.zip，SHA256=4e8c5dc905d32441eb1b7feab9519cb7dc4770699bd5235db62a3ed2bc02cf0b。Windows/Clash原生显示及安装仍待用户验收；旧包和失败目录未覆盖，不提供未经验证的续装。
+
+用户bete0.0.5实机在runtime-inventory失败，暂停该包继续安装。对锁定PortableGit原始归档只读检查9518成员，旧字符规则唯一拒绝usr/bin/[.exe；归档SHA256为bea006a6cc69673f27b1647e84ab3a68e912fbc175ab6320c5987e012897f311。路径规则增加方括号，保留相对路径/设备名/尾点空格等限制；完整运行时库存检查前移到联网前。Git fetch/checkout显式--progress，worker只投影已知阶段和数值，外层读取独立进度文件，不将进度作为退出或完成证明。普通等待仍明确不是下载百分比。
+
+冻结及证据位于profile scratch installer-progress-uszh6mul，identity.json与source及工作区源文件核对一致。已有集中日志Node58/58、Python worker9通过/3Windows跳过、打包21/21，均exit0。另实际执行本地Git fetch进度采集，得到receiving 100%、102/102和字节/速度，exit0；无联网、无Windows执行。首次本地夹具遗漏生产LC_ALL=C导致无英文进度文件，保留失败现场；仅修夹具环境后成功，生产原已固定C。deleg_6724ff68只读独立复审待回交。尚未制成替换ZIP，旧包不会因源码修复而自动更新；uv/npm无可靠总量时不得伪造百分比。
+
+## P2-INSTALL-20：逐步诊断与 Clash 代理修复（开发侧收口，待Windows验收）
+
+最终修正版冻结为e0d158bd50d1354e787a54f7c886e0461783d486，303源码文件；candidate-r2及logs-r2保存在下述scratch。实际日志：Node684项，681通过/3跳过/0失败；Python打包21通过；worker7通过/3Windows跳过；validate19组件、TypeScript/Vite构建均exit0。ZIP位于桌面Hermes-Portable-Deliveries/bete0.0.5-win10-e0d158bd/bete0.0.5.zip，SHA256=52c60800480cc02cb6118e9a70fbc5d5c960c4dd179ef5a628b5be7aa1a7fa2e。最终制品核验6196成员/6195清单文件、6181供应商runtime文件、五原始归档及包内bundle固定源码检出通过；非Windows执行。
+
+deleg_70f4028a独立只读静态复审指定五生产文件及对应测试，通过、无返工阻塞；未执行测试，未完整重审原生监督器。lead回交后重核303源码及ZIP摘要一致。Windows Job监督退出、实际Clash回退与uv/npm联网仍待用户验收，release_ready=false。安装说明已放交付目录，旧ZIP和失败现场不覆盖；未知退出保留的原始stdout不保证脱敏，禁止整体回传准备目录。以下“待收口”是此前过程记录，由本段最终结果替代。
+
+**独立静态审查返工：** deleg_bb426117指出组装外层累计30分钟会截断正常多步执行、诊断文件建立前的拒绝原因可能丢失。lead据当前源码确认并修复：普通命令30分钟不变，组装显式scope采用2小时总预算；CLI保持失败exit1，同时输出严格白名单小型失败帧，仅在外层监督确认进程树退出后解析，不采信帧作为退出证明。加入虚拟时钟30分钟/2小时边界、真实CLI坏JSON、早期代理/入口范围/进度通道冲突及帧隐私/未知退出测试。首次候选56dde8c1与其ZIP保留但不放行；本轮新冻结、复验及独立复审待收口。
+
+旧 bete0.0.3 用户 Windows source 阶段失败，根因证据不足；旧UPDATE-19的开发测试不代表实机通过。本批保留所有旧材料，细化安装步骤与10秒等待心跳、白名单错误类别/退出码/进程树状态，增加组装前检查的外置诊断及快步骤事件记录。Git固定提交先直连、45秒服务预检、60秒低速保护、网络类失败且命令树退出确认后最多一次显式本机代理回退；不重用失败目录、不清锁、不关TLS、不改全局Git。uv/npm显式代理与有限内部重试独立接线。单命令仍有30分钟总时限，心跳不是进度证据，不承诺任意网络成功。
+
+本轮基线cc71e98711fa8c11385ea04a14fb1ecc112105b0加既有WIP；before/source-r1身份与日志保存在 profile scratch `installer-network-finish-s0c0w2zw`。首轮实际执行：四文件Node51/51；Python worker7通过/3Windows跳过；online builder8/8，退出码均0。包括真实本机Python合成失败子进程，但安装器Git/uv/npm命令为注入夹具，不是Windows/Clash端到端证据。候选版本bete0.0.5，独立静态审查、最终冻结回归与制包验收尚待收口；不更新真实实例或发布，release_ready=false。
+
+## 当前工作：新版本Windows 10部署包，集中验证与制包
+
+### P2-SHELL-UPDATE-19：bete0.0.3新装与shell-v1更新验收
+
+用户明确选择新版本新目录部署、Windows 10／U盘，并批准隔离验证、最多三轮修复复验和本地制包验收。历史代码优先暂停不再适用于此批次；旧盘、真实模型、依赖安装、推送及Release发布仍不在范围。
+
+- 初始冻结：base cc71e98711fa8c11385ea04a14fb1ecc112105b0加WIP，301源码文件，scratch `win10-release-zk89crs8/identity-initial.json`；复用已有node_modules，未安装依赖。
+- 初始隔离Node记录为189项、186通过/3失败，失败涉及包内源码bundle获取；随后观察到源码漂移，已保留原快照与日志。用户明确确认其他会话停止并由lead接管；不以mtime推断作者，不将初始结果套到新源码。
+- 接管后冻结：复制前、复制后与原目录复查的301文件清单一致，隔离无历史提交 `56c727a3923d38660f872085d5c6eafde6ac2d7d`，identity为 `e49da2c5f8af39087c2f58f2745370820db0bd315348ef3b61e09bce80c5e4f4`，记录 `win10-release-zk89crs8/identity-accepted.json`。安装器强制固定project.bundle、禁止远程项目回退；builder限制无历史干净源码并回核身份。未修改项目分支历史或推送。
+- 当前实际执行：相关Node189/189；完整Node668项、665通过/3平台跳过/0失败；Python打包21/21、reader模拟11/11；validate19组件、TypeScript/Vite构建exit0；真实Chrome+回环HTTP合成更新服务10项通过，Chrome正常exit0、cleaned=true。三项Node跳过为legacy CLI/dashboard guard与锁的原生调用检查，不记为Windows通过。
+- 保留的验证准备失败：隔离单提交库不含旧迁移fixture历史，首次接管套件147通过/5文件级失败；将MIGRATION_GIT_SOURCE指向原仓库固定历史后通过，未改生产代码。首次制包因依赖symlink被Git视为未跟踪而拒绝；只在隔离库info/exclude排除该依赖链接，源码身份未变。制品验收脚本首次漏传入口guard的home参数，修正脚本后通过；不是生产缺陷修复。
+- 已生成并独立核验bete0.0.3联网新装ZIP：172881528字节、6195 ZIP成员/6194清单文件；SHA-256 `270a43595c9f0f7b943a7b51920cf7fc5ded2e0592f346c3daf9230c3b14a43b`。五个原始runtime档案逐一校验，6181 runtime文件与锁定供应商字节一致；从最终ZIP取出bundle实际Git校验/fetch/checkout，301源码与固定身份一致。路径为桌面Hermes-Portable-Deliveries/bete0.0.3-win10-56c727a3；独立静态审查结果见下条。
+- 同目录update-bete0.0.4内演练更新已生成，提交 `fd1105082dcc1f291b57ae2d48047ce9da04c4b1`，50载荷文件，SHA-256 `97f7bd9b16125cbe38316041310e7a7bfcf48b7742f824c5057f83dd7b3766df`。与新装源码仅版本清单不同。最终ZIP取出的真实CLI/更新模块与实际构建资产，已通过最终更新JSON的离线导入/确认、确认后回滚、中断恢复、篡改拒绝四项；核验配置/会话/Skills/知识/runtime/kernel合成哨兵字节保留。kernel观察和manager-ready为注入，不是Windows启动或真实模型验证。
+- 独立只读审查deleg_336be838已回交：已读范围静态通过、待环境验证，无实质返工阻塞；不涵盖network/service、完整native manager/adapter/control-server和windows-job-host等未读范围。lead回交后重新核对301文件快照及两个最终制品哈希一致。交付目录内Windows10-安装与更新验收.md及verification/independent-review.md已收口，可交用户在新目录安装验收；不宣称Windows已正常可用。新日志与原失败证据保留在scratch/logs并复制到交付verification目录。真实GitHub Release未发布，不宣称线上发布下载闭环已完成。
+- release_ready=false；本批不放行bete0.0.1迁移，不把已有reader测试归给未验证的Windows writer。Windows 10新装、页面/CLI/Dashboard实际使用和U盘文件系统验收待用户执行。
+
+## 历史：外壳更新代码优先，执行验证暂停阶段
+
+### P2-SHELL-UPDATE-18：更新入口与迁移调用链代码收口，集中验证待安排
+
+本轮目标限定为已有外壳更新流程的完整接线，不扩展内核更新或P2其他功能。lead已接续完成下表代码；源码准备进入集中验证阶段，**不是可运行交付或release_ready通过**。用户此前“不进行测试”的要求仍有效，本轮没有执行测试、语法检查、构建、浏览器、Windows程序、制包、联网下载或真实安装更新。
+
+| 流程 | 当前实现与本轮收口 | 验证状态 |
+|---|---|---|
+| 工作台检查/下载 | 既有固定Release服务继续复用；面板展示安装状态、固定失败原因和确认/恢复指引，按安装版本一致性及允许状态控制下载；hook直接回调也执行同一界面准入判断，服务仍最终重核 | 最新源码未运行 |
+| 定期检查 | 将既有hook接到显式默认关闭的复选框，仅本页/当前认证身份有效；不自动下载/安装，已有候选时暂停检查，断网退避 | 定时/切换/卸载仍待集中验证 |
+| 独立CLI在线/离线 | 在线选项确认下载前重核安装状态，保留独立pin离线导入；补固定中文失败指引与非法菜单拒绝，不回显原始异常 | 新CLI未运行 |
+| 安装后的启动接线 | `applyShellBundle`在创建备份和写入程序前，核对新包/保留文件组合中的入口guard与已安装不可替换bootstrap，拒绝“外壳升级后入口校验不匹配”的组合；不将普通外壳包当引导层更新器 | 源码可见缺口已补；不是故障复现或回归通过 |
+| bete0.0.1一次性迁移 | 延续MIGRATION-17外置prepare/apply/recover/status；新增保留资产+新载荷联合Windows路径布局校验，准备阶段用恢复解码器回读外置材料/plan/state后才建立首个目标阻塞 | Windows writer、重启与中断恢复仍未验 |
+| 交付材料 | 已有固定源码shell/materials/recovery-kit组装入口；材料说明改为“不含writer，需另行验收的外置工具”，不再误称writer源码不存在 | 未执行builder，未生成或发布新制品 |
+
+回归源代码同步：补充引导层不兼容/受控入口失配拒绝、CLI在线暂存而不安装、未确认版本阻止下载、错误字段投影及UI安装门/默认关闭自动检查的断言；更新轻量fixture的入口库存和浏览器fixture的installation接口/GET断言。**只编写断言，没有执行任何用例，不能计入通过数量。** 没有新增依赖、扩大工具权限或触碰用户数据；旧bete0.0.1及旧候选原字节不变。
+
+当前后续门集中为：补齐迁移事务/原生writer故障场景验证材料 → 获准后固定源码统一执行相关回归、结构/类型检查与构建 → 独立审查及Windows独立安装目录迁移/恢复 → 固定新制品与来源核验。不得把“继续完成”自动解释为恢复测试许可，不逐小补丁要求用户重测旧五项。发布/真实旧盘升级仍不在本次范围；源码备份与结果身份保存在profile scratch的 `shell-completion-code-nkoq1rut`，不把Git HEAD当成包含这些未提交改动的版本。
+
+### P2-SHELL-MIGRATION-17：外置迁移与恢复代码链已接入，未执行
+
+用户明确要求先完成外壳更新代码、不再测试。lead保留工作区既有writer初稿与transport扩展，接续完成源码接线；本轮没有运行测试套件、构建、探针、制包、Windows程序或实例更新，没有委派验证。编辑工具返回的自动lint/LSP诊断不作为项目验证证据。此前63项和原生五项仅属于旧范围，不能覆盖本批代码。
+
+实现范围：
+- `scripts/shell-migration-cli.mjs`：外置prepare/apply/recover/status入口、严格参数、逐操作交互确认与固定错误类别；写入API与CLI保留显式development-only门，不嵌入旧ZIP或默认启动菜单。
+- `scripts/shell-migration-plan.mjs`：复用固定材料解码与旧安装识别，生成白名单旧程序备份/目标哈希，拒绝未知既存目标，保留未替换资产并构建shell-bootstrap与shell-installed库存。支持范围限定旧receipt与新载荷各不超过256项、单文件8MiB，总程序新旧字节96MiB；不复制用户数据或运行时。
+- `scripts/shell-migration-transaction.mjs`：先完整保存外置材料/plan/state，再写维护阻塞；同机正常重启后按既有uptime回退规则继续，不把空锁/PID当停机证明。持有原生目标与外置日志会话，逐文件记录归属与写入意图；应用/恢复均调用真实writer传输，而非只有注入回调。恢复从外置旧字节完成，不导入目标程序。发布库存后核对目标结果、关闭载荷句柄，最后移除三个自有控制文件；marker最后删除。目标seal确认后、外置日志排他句柄释放前记录完成。
+- `scripts/shell-migration-writer-transport.mjs` 与 `scripts/shell-migration-windows-writer.py`：可信外部Python、有限stdio协议、Windows句柄相对访问、目标祖先/目录固定、排他文件句柄、按同一句柄写入/截断/flush/回读/删除。外置日志使用独立的持久文件+原生排他打开，避免两个协调器并发覆盖状态；该文件不靠PID或人工清锁回收。目标与备份还比较目录句柄祖先身份以拒绝重叠。临时目录句柄与reader根祖先数组分开，不改变reader根定位。
+- `scripts/build-shell-migration-recovery-kit.mjs`：外置工具完整模块清单与固定干净Git源码组装入口，含限制说明；代码已写，本轮未执行组装、没有新工具包或新ZIP。
+- `scripts/shell-update-cli.mjs`：新增选项8，从固定GitHub来源检查并确认下载；复用现有服务/校验/暂存链，下载后选1安装，不再必须先打开工作台才能获取在线包。该CLI属于bootstrap；既有制品不变，后续须重新冻结材料，不能宣称旧候选已含新选项。
+
+设计边界与剩余门：这是受信本机、非克隆/快照回退、无人并发手工改写的本地NTFS开发候选。旧版缺少停机协议，因此采用“正常退出→准备维护→正常重启→外置迁移”，不实现强杀或自动重启；准备时uptime不足120秒拒绝，重启回退条件不满足不提供强制跳过。外置备份是可信本机恢复状态，不是可下载导入的授权文件。文件创建成功但返回身份尚未落盘时崩溃会保守拒绝自动认领；部分写入只有身份已持久化且进入writing/restoring阶段才允许恢复。空目录与时间戳不作回滚承诺；完成迁移后的任意降级不属于此中断恢复入口。内核/运行时未执行、未升级，其真实兼容性仍待验。材料信任、ABI/文件系统、重启时序、失败/断电、真实旧安装与设备、完整回归和独立审查均未验证；不声称可交付或全部故障可自动恢复。release_ready=false保持。
+
+本批状态为代码链已编写、验证暂停；下一步不自动启动测试。旧只读/Linux维护证据继续保留，不再把下文“没有writer”当当前源码状态，也不将有writer代码误记为Windows维护通过。代码仍为dev/lead未提交覆盖层，未合并、推送、部署或发布。
+
+**代码优先接续：中断收尾与操作提示（未执行验证）。** 源码阅读发现原 releasing 分支会直接跳过任何缺失控制文件，无法区分已执行删除与无记录消失。本次新增有序 `releasedControls`，删除前保存确切意图，删除后保存进度；仅接受已记录释放或对应删除意图的缺失，已释放对象重新出现则拒绝。事务日志升为 `schema=2`，不自动转换此前未验证的schema=1；同时检查阶段/意图/文件身份/完成结果的一致性。重入改变阶段前清除上一轮意图，避免旧意图与新阶段组合持久化；恢复方向一旦进入收尾就不能切回迁移方向。上述为代码行为设计，不是断电/并发运行结论。
+
+CLI与外置工具说明同步接线：status返回 `suggestedActions` 并明确 `external-journal-only / targetVerified=false / restartEvidenceChecked=false`；交互确认前拒绝日志不允许的方向。准备中断、需继续恢复、需迁移收尾、归属不明、日志变化及关闭未确认给出不同中文提示，不鼓励清锁或盲目重试。prepare的独立SHA参数先做严格格式拒绝。工具组装说明包含状态—方向表和日志版本限制；builder仍未运行。接手时已对上一源码检查点逐项比对，无漂移；本轮修改前备份位于profile scratch的 `shell-recovery-code-only-9jj5g9hw/before/`。没有新增测试、构建、语法检查、委派验证或实机动作；后续集中验证须覆盖释放前后中断、缺失/重现控制文件、非法日志、方向限制和中文提示，旧绿测不继承。
+
+### P2-SHELL-MIGRATION-16：旧版只读识别已实现，迁移写入未实现
+
+**63项覆盖批次已收口。** deleg_3f52ff8c对固定五项测试增量静态复审通过，无需返工；lead回交后重核生产、测试及原identity与已审版本一致。63项仍为此前lead执行，本次只归档回执，不重跑、不改生产/测试。并发用例确实在A失败锁存后才执行B.abort；新增覆盖成立，但不涵盖OS实际close失败、任意夹具故障/超时清理或全部元数据。完整边界见maintenance-coverage-5/review-closure.md。下文待回交属于历史；不继续以非阻断覆盖建议扩展返工循环，下一功能边界仍由lead承担可靠停机与Windows维护，尚未开放真实目标写入。
+
+**维护清理剩余覆盖增量：63项通过，新增测试待独立复审。** 本批仅改直接测试，不改已审生产SHA256 `810f504f8c4099eac4c8cf63b82201f3f292924e8495c668134da8588ee39ca7`。新增五项补齐上轮列出的具体空缺：初始化data临时目录与receipt文件close失败、reader stat目录与中间目录close失败、两个同时存在的维护操作隔离。并发用例将A临时关闭卡在显式屏障，B同时check成功，A失败锁存并abort拒绝后B才abort成功；不是只验证先后两个独立运行。按fixture dev/ino与open flags选中故障句柄、断言故障命中、关闭尝试次数、初始化零控制写入及记录保留。
+
+node --check exit0；固定快照五文件63/63、0skip、exit0，Linux/Node v24.15.0，源码前后不变。identity=`143b3de1a854ecbcd4c978e372ea5555143f9a0008b12122f895251142ea6a2b`，证据 `evidence/p2-shell-migration-16/maintenance-coverage-5/`；新增断言直接在不变生产上通过，未制造红测或宣称新生产修复。deleg_3f52ff8c仅审固定测试增量，待回交；原生产静态结论保留，不继承到新测试。故障仍为真实关闭owned Linux句柄后注入拒绝，不证明真实OS close失败资源状态；并发仅同一Node事件循环的独立操作，不是任意多进程排他。本批没有扩展功能或开放Windows维护，不重制ZIP、不安装/联网/模型/真实实例/提交推送；下一功能门仍为可靠停机与Windows维护，再进入writer和外部恢复。
+
+**临时句柄清理证据修复独立静态复审收口。** deleg_903f11ee对固定identity `91cae4f38367a600edef791da31ee7a54fa103933be45c172c40634c7bfcd34f`限定通过，未发现本次修复新增阻断；lead回交后实算当前生产/测试hash同已审版本。58项仍为此前lead执行，复审仅阅读原日志，本次未重跑或修改生产。单操作不可逆close失败锁存、ancestry/reader接入、held全量尝试与重复abort不重试均获静态确认。保留未单独动态覆盖项：初始化临时close失败、reader stat/中间目录close失败、并发多操作隔离；已有顺序独立操作通过不能冒称并发隔离验收。真实OS close失败资源状态、Windows维护/真实停机/writer/恢复均未验收。完整回执见maintenance-close-4/review-closure.md；下文修正版复审待回交为历史，本次修复门关闭，不开放真实迁移。
+
+**路径检查复审阻塞已修复，58项隔离回归通过，修正版复审待回交。** 接续保留已存在的maintenance-path-3实现及55项日志，读取deleg_7e438edf完成记录后确认其结论为需返工：临时祖先句柄close失败没有纳入后续abort的清理证据，可能误报closeConfirmed=true。lead检查同类confined reader临时句柄并一起修复：在单次维护操作内建立不可逆cleanupUnconfirmed锁存，ancestry/reader/held关闭统一接入；仍逐个尝试关闭持有句柄，但历史失败不能被后续成功覆盖，abort拒绝且state=close-unconfirmed、closeConfirmed=false，重复abort不重试，保留阻塞记录。不是新恢复能力。
+
+新增3项分别注册的故障测试，旧生产21项18过3失败、exit1；确切为两项check失败后abort未拒绝，以及abort临时关闭失败后状态仍retained，非导入失败。同一新测试文件配修正版：两条node --check exit0，五文件58/58、0skip、exit0，Linux/Node v24.15.0；附重复调用、保留字节和不同操作之间不串用失败锁存的断言。identity=`91cae4f38367a600edef791da31ee7a54fa103933be45c172c40634c7bfcd34f`，生产SHA256=`810f504f8c4099eac4c8cf63b82201f3f292924e8495c668134da8588ee39ca7`，源码前后不变，证据 `evidence/p2-shell-migration-16/maintenance-close-4/`。deleg_903f11ee仅审固定修正版，尚未独立批准。故障注入先实际关闭自有Linux句柄再抛错，验证保守状态而非真实OS close失败；无新依赖/网络/模型/真实实例或Windows执行。仅修改维护模块和直接测试；不重制ZIP、不提交推送。下文path-3待回交已被上述需返工及新修复取代，55项通过不追认为完整验收。完整停机/Windows维护/writer/外部恢复与断电仍未关闭。
+
+**输入根/祖先路径身份检查增量：实现及隔离验证完成，独立复审待回交。** 固定旧root句柄仍可访问被移走的安装树，不能据此推定原输入路径仍受阻断。lead在maintenance保存每级祖先的parent/name与初始dev/ino；首个控制创建前、锁写入后marker创建前、check/abort中重新逐边无链接打开并核对身份，临时句柄finally关闭；识别变化即拒绝或锁存invalid，保留原控制记录。仅修改维护模块与直接测试，不更改外部接口/依赖/Windows默认拒绝，也不实现writer。
+
+新增3项测试先配旧生产：18项15过3失败、exit1，分别命中根替换后准入仍成功、锁写后祖先替换仍创建marker、根替换后check仍成功；非准备失败。旧版复合循环在首个失败处停止，不声称其中后续ancestor分支也已执行。修正版原断言不变，含root/ancestor分支全部执行；两条node --check exit0，五文件联合55/55、exit0、0skip，实际Linux/Node v24.15.0，源码前后不变。identity=`b2b982bb898aa59b61cd9dc7b3c7906701f14948a8b2f30e8302ad63a97eace9`，base仍cc71e98711fa8c11385ea04a14fb1ecc112105b0。源码/日志/命令在 `evidence/p2-shell-migration-16/maintenance-path-3/`；deleg_7e438edf仅审固定新快照，待回交。只在owned合成目录做真实Linux重命名，不改TMPDIR本身或真实安装，无联网/模型/安装/进程停机。
+
+本增量只证明检查点可达性，不是跨操作原子保证：仍不能防止检查后再改名、瞬时移走后恢复(ABA)或任意同用户持续写者。不可把此结果写成“祖先竞态全部关闭”或持续排他/旧进程已退出。完整安全停机、Windows维护、writer、外部恢复和断电门均保留；不更新原ZIP、旧盘，不提交推送或发布。
+
+**两项指定修复独立静态复审收口。** 接续时现场已有下述修正版与完整执行证据，保留原字节，不重复实现或重跑。deleg_6ae9497b已完成对固定identity `ffc06db70cb59a8385dcad887e2a7b53837cdee6445748dc6b100a37d055a319`的只读复审，结论为两项指定问题可关闭，限定通过、未发现新增确定阻塞；不是完整维护或发布批准。lead再次核验原identity哈希、295项冻结文件，以及工作区生产/测试文件同已测归档字节；解析原日志确认13项10过3失败与修正版52/52、0skip，复审没有代测，此次未新增测试执行。回执见 `evidence/p2-shell-migration-16/maintenance-ownership-2/review-closure.md`。本批两项修复关闭；根/祖先可达性、Windows维护、旧进程退出证明、writer与恢复仍另列待办。下文待复审为历史。
+
+**两项维护阻塞已实现修复并完成隔离验证，待固定版本独立复审。** 用户要求进行修复，lead仅修改维护模块及直接测试。创建方式改为O_CREAT|O_EXCL|O_NOFOLLOW一次创建并取得普通文件描述符，向该描述符写入migration barrier；不再mkdir后重新打开目录，不会认领替换目录写owner.json。固定旧版f44dc1d的mkdir锁遇该文件EEXIST拒绝，真实旧managed/native manager调用链配合计数合成adapter已验证拒绝；现存目录锁原样保留。新阻塞文件不是可释放的旧owner锁，未来恢复必须区别处理；本批不提供恢复。check证据与生命周期分离，checking期间不报已阻断、失败invalid锁存，恢复原标记字节也不允许重核恢复为verified。abort仍保留所有记录，不自动清锁；不把verified观察当持续排他或停机证明。
+
+先用新三项断言配修复前生产执行：13项10过3失败、exit1；确认替换目录实际被写入owner.json，以及缺少invalid/checking证据状态，非准备失败。修正版两条node --check均exit0；五文件联合迁移回归52/52、exit0、0skip，Linux/Node v26.7.0，源码前后无变化。基线仍cc71e98711fa8c11385ea04a14fb1ecc112105b0，冻结identity=`ffc06db70cb59a8385dcad887e2a7b53837cdee6445748dc6b100a37d055a319`，生产SHA256=`8c05150f88caf1c8cfa5512fab9a9d2967efac17f1ca771fffdc7d33807d7d25`，完整命令/失败日志/新旧源码见 `evidence/p2-shell-migration-16/maintenance-ownership-2/`。新增并发用例覆盖check先开始、abort先开始、重复abort共用Promise；创建前外来文件/目录/链接、创建后替换目录及部分写失败均覆盖。最终测试含表示适配与补充断言，不冒称和baseline测试整文件相同。
+
+本批仅owned临时夹具/固定本地Git，无新依赖、联网、真实模型、Windows或真实安装操作。已向deleg_6ae9497b提交固定新快照只读复审，未回交不记独立批准。下方“两项仍暴露”为上一版审查记录，不能覆盖本轮已执行修复证据，也不能用本轮52项推定完整维护已验收：根/祖先重命名可达性、持续排他、旧进程退出、Windows维护、writer、外部恢复及断电仍未关闭。没有修改已交付ZIP、提交推送或开放真实盘迁移。
+
+**维护候选静态回交：需返工。** deleg_a5ee138b实际审查的是旧源码SHA256 `9b91851148f63a487336d6749f0d30352daa422d28c63890c1c65523773ab346`，不是47项已测修正版；lead核对当前与冻结修正版均为 `28106814c5f41710c435ff2a304188b4415ed505117fd7c8094821863b7b1e47`。审查期间向修正版的steer未成功，不能将旧审查算成修正版复审。删除竞态的危险路径已撤回，但另两项经lead核对仍暴露：mkdir→open之间替换普通锁目录会被认领；check拒绝后未失效状态，status仍可能宣称入口阻断。两项尚无动态复现，不把静态推导写为已测失败。现有47项通过仅保留原范围，不能关闭这两项阻塞。详细逐项裁决见 `evidence/p2-shell-migration-16/maintenance-repair-1/review-reconciliation.md`。下一批先处理控制记录创建归属、证据失效状态与并发回归；阻塞关闭前不推进依赖它的迁移写入，不开放真实维护。下文复审待回交仅指修正版尚未获独立批准，旧版审查已收到。
+
+**维护准入候选返工：撤回自动清锁，保留恢复阻塞。** 接续保留工作区已有 `shell-migration-maintenance.mjs` 与测试，不将其冒称本轮从零实现。找回前轮冻结 `a8d15b4ea026e650247ed1d13b5095d2e4d58d8ac59d0cca12eca635f74332ae`：45项39过6失败，六项均因隔离源缺少docs/project_plan.md而ENOENT；旧失败日志已保留。前轮静态审查指出abort最后校验与名称删除之间存在替换窗口，以及句柄close失败仍报告aborted；lead本轮取消该危险删除路径，而不是重复增加一次检查。abort现在只校验/关闭句柄，保留锁和marker，状态retained、recoveryRequired=true；close失败锁存close-unconfirmed，重复调用不重新清理。此为撤回不安全能力，不是安全取消/恢复已完成。
+
+新增/调整断言先配旧实现运行：10项7过3失败、exit1，命中保留策略、实际删除调用3次及close错误状态，不是导入失败。完整新快照联合五文件命令（详见 `evidence/p2-shell-migration-16/maintenance-repair-1/`）47/47、exit0、0skip，实际Linux/Node v26.7.0，源码前后不变；新identity=`255a79a1bd146ea1e946fc259d7ca193bcc739d85910f66703c67e1a0b154da4`，base仍cc71e98711fa8c11385ea04a14fb1ecc112105b0。仅owned合成目录与本地Git，无安装/网络/模型/真实实例；未改已交付原生ZIP。独立修正版复审待回交。候选只在Linux实验调用，旧guard/managed/native manager拒绝得到限定测试；Windows拒绝分支是平台模拟，不是原生维护验证。无公开CLI，无停机证明，无writer。控制记录创建阶段目录项替换、根路径可达性、Windows维护、外部恢复及断电均未关闭；不得据此进入真实迁移写入或令release_ready=true。
+
+**Windows原生隔离五项通过（用户执行回交）：** 2026-11-01收到PowerShell转录附件；转录本身未给执行时间，不以附件文件名推定精确执行时刻。用户对固定ZIP SHA256=`1cf972dac8f758573fe38ecf88ba99cd8f4e908c92ccd08517a1cc3995093ea1`完成校验，Python3.10.9模块加载exit0；`check-shell-migration-native.mjs --approved --python <外部可信Python> --scratch <owned测试父目录>`返回method=MIGRATION-16-native-inspector-1、limited-native-checks-passed、五项完整且无重复、exit0、cleaned=true，canApply/release_ready=false。此前用户提供环境为Node v24.14.0/win32/x64、Python64位、本地NTFS。原始私有转录不入仓库；lead从附件解析实际JSON、退出码，核对本地原ZIP及当前六项源码一致，脱敏回执与转录哈希归档 `evidence/p2-shell-migration-16/native-user-1/`。
+
+此次关闭限定的正常生产读取链路、阻塞标记保留、私密receipt路径拒绝、收据随代码改写仍拒绝、默认Windows入口拒绝五项环境检查。它不再只是Linux mock，但明确是用户执行回交，不是lead远端自测；cleaned=true是runner报告，未独立读取Windows报告原文件或检查目录。成功路径清理获得该限定报告，不推广为异常清理全部通过。先前Python3.11最低门槛过于保守，3.10语法/实际模块加载后，本候选五项已在用户3.10.9环境运行，不要求为此升级解释器，也不推定任意Python版本兼容。没有执行原bete0.0.1安装/完整升级，没有关闭reparse竞态、路径别名、强杀、维护停机、迁移writer或断电恢复；默认Windows实验门及canApply/release_ready=false不变。不重复分派这五项，后续开发侧处理剩余边界与迁移实现。下文尚无Windows执行为历史。
+
+**原生验收工具静态复审收口：** deleg_deaf321a已回交，已读范围内无确定阻塞，限定可交接给获批Windows/本地NTFS隔离环境，不是原生验收或迁移通过。lead重核三个新文件同冻结、持久ZIP哈希仍为`1cf972dac8f758573fe38ecf88ba99cd8f4e908c92ccd08517a1cc3995093ea1`。复审没有重算历史hash、没有执行测试，且预算内未读Python reader与reference内容；不追加底层原生安全/完整清单独立背书。非阻塞限制：独立scratch父目录与完整可信Python安装是操作前提，runner未技术禁止scratch位于真实安装内；不能称恶意并发沙箱。rm失败可能仅保留部分现场，retainedFixture不保证完整；Windows成功删除/异常保留尚无动态证据。已有37项及archive核验仍归属lead，既有ZIP无需因上述说明重建；原生环境门、重解析点/别名/强杀、维护停机/writer/断电恢复未关闭。下文待回交为历史。
+
+**原生隔离验收工具候选：** 新增 `scripts/check-shell-migration-native.mjs`、`scripts/build-shell-migration-native-kit.mjs`、`workbench/tests/shell-migration-native-kit.test.mjs`。工具调用实际inspect→Windows transport→外部Python→WindowsAPI，输入仅为显式批准、可信外部解释器及已有测试父目录；新建owned合成安装，不接受真实安装根目录，失败保留合成现场、不以未知进程状态授权删除。拟执行五项：正常只读链路、锁标记保留、私密收据路径拒绝、改写收据仍拒绝静态代码篡改、默认Windows入口仍拒绝。**这些原生案例尚未执行**，工具不覆盖reparse竞态/路径别名/强杀/停机/writer/断电；成功也保持canApply/release_ready=false。
+
+制包使用固定旧Git提交的80项静态字节、当前6项源码/清单及说明，逐项独立hash匹配；不执行fixture旧入口，不复制真实配置/runtime，不安装或下载。冻结identity=`3060b90a4d154d30469f00eb46ac27636872d14fe70779db1069466a46bfa457`，`migration-native-kit-01ogsb7a/source`；一次合并 `node --test --test-reporter=tap tests/shell-migration-native-kit.test.mjs tests/shell-migration-windows.test.mjs tests/shell-migration-inspect.test.mjs tests/shell-migration-materials.test.mjs` 为37/37、exit0、0跳过，源码不变。新测试只验证实际制包/源字节/固定fixture/篡改拒绝/不覆盖/平台与批准门禁，以及打包CLI在Linux拒绝且不创建fixture；不是Windows成功链路验证。
+
+随后实际builder CLI exit0生成87项载荷；独立 `verify-and-archive.py` 实制ZIP并核验完整文件集/逐项大小SHA/固定reference/80项Git原字节/6项冻结源码，exit0。ZIP 88文件、358340字节，SHA256=`1cf972dac8f758573fe38ecf88ba99cd8f4e908c92ccd08517a1cc3995093ea1`，持久目录 `/home/zgj/桌面/Hermes-Portable-Deliveries/migration-native-test-kit-1cf972da/`，附非升级包说明与校验值。无捆绑Node/Python，需可信外部完整安装，不可使用待迁移盘内runtime。证据 `evidence/p2-shell-migration-16/native-kit-1/`，共享命令记录替换本机source/scratch前缀，原日志本地保留。deleg_deaf321a限定只读复审待回交；制作了可转交的原生检查工具，但没有关闭Windows环境门，更未实现停机/迁移writer/外部恢复，不更新真实盘或发布。
+
+**清理诊断增量复审收口：** deleg_e0ddde51限定静态通过、无新增必需返工；lead重新核对transport与测试两文件同已审冻结，identity=`61a35b9545f8eed9ffb290130b9e797e3cdff7150fdab7b50a2911d2bbf83dd7`。复审确认open失败保留清理未确认及白名单cause，read/stat固定错误投影未见泄露，既有终止/等待/失败锁存逻辑未改，四新增用例调用真实生产连接器而非复制实现。33/33来自lead既有日志，复审未执行；复审仅见旧baseline退出记录、未完整读到两失败详情，该红测结论仍明确归属lead直接执行与查阅。保留语义限制：open失败先abort，即使随后收到close也保守报告MIGRATION_CLOSE_UNCONFIRMED，不代表确定泄漏。未覆盖完整Windows路径校验→Python→inspect，原生ABI/NTFS/别名/维护停机/迁移writer与外部恢复仍阻塞真实迁移。此轮仅记录静态收口，不重跑测试或修改生产，下文复审待回交为历史。
+
+**清理诊断修正接续验证：** 本轮接手时工作区已含transport的固定原因cause/握手失败清理不确定性修正及四项新增测试；保留既有代码，未重复覆盖，不以先前快照的测试结果冒充当前验证。当前冻结identity=`61a35b9545f8eed9ffb290130b9e797e3cdff7150fdab7b50a2911d2bbf83dd7`（scratch `migration-cleanup-followup-5i9720sr/source`）。先在独立小快照把新测试配旧windows-reader-1生产代码：`node --test --test-reporter=tap tests/shell-migration-windows.test.mjs` 14项12过2失败、exit1，确切命中握手失败/真实缺失可执行文件spawn错误类别断言，不是导入失败；该结果为旧缺陷复现，不算通过。随后当前冻结执行 `node --test --test-reporter=tap tests/shell-migration-windows.test.mjs tests/shell-migration-inspect.test.mjs tests/shell-migration-materials.test.mjs`，33/33、exit0、0跳过，源码前后不变。各命令仅一次，实际Linux/Node v26.7.0，未沿用上轮环境版本。
+
+修正使open阶段无法确认清理时返回MIGRATION_CLOSE_UNCONFIRMED，cause仅保留白名单类别；保守判定不等于直接进程仍存活或原生树已退出。新增生产调用回归覆盖握手失败+kill无close、close幂等+kill无close、stdin/stdout错误后迟到有效关闭帧、真实ENOENT spawn失败（owned临时目录、没有子进程PID）。事件故障仍为模拟；真实spawn失败仅Linux，不能推广为Windows子进程/ABI/NTFS验收。Python未改未重跑，默认拒绝、canApply/release_ready=false及无writer不变。证据 `evidence/p2-shell-migration-16/windows-cleanup-2/` 保留旧失败、新通过、精确混合基线和日志哈希；共享日志仅替换本机scratch前缀，原日志本地保留。deleg_e0ddde51已派针对两文件增量的只读复审，待回交；下一依赖门仍是Windows原生证据与维护停机/外部恢复，不放行旧盘。
+
+**Windows候选静态复审回交：** deleg_b7090fb3只读冻结源码/测试，未执行测试或核验微软原生API文档；未确认可直接定性的越界读缺陷，认可默认拒绝/实验启用/只读结果的源码边界，但**不批准Windows工具交付**。lead核对冻结identity及5个当前代码/测试文件完全一致。Python11/Node29仍只是此前lead执行证据，不改记独立动态通过。复审指出：transport第81行open失败会吞掉close异常，无法向调用者区分清理未确认；仅保证检查不成功，不保证全部失败路径释放进程。外部路径判断基于词法root，短名/盘符别名的同位置问题待Windows用例，完整Python安装可信性是前提而非验证结果。尚缺kill后仍无close、流错误后有效关闭帧、真实spawn失败用例；fake CloseHandle失败仅在模拟删除句柄后抛错。下一有界修正应处理清理状态表达和上述模拟故障覆盖，不借此放行原生；实际DLL ABI/文件系统/完整spawn→Python→WindowsAPI→inspect及真实进程退出仍为交付阻塞。本次只记录复审，不改实现、不重跑测试；下文待回交描述为历史。
+
+**2026-10-30 Windows只读候选（实现/隔离验证，原生待验）：** lead新增 `scripts/shell-migration-windows-reader.py`、`scripts/shell-migration-windows-transport.mjs`，并接到检查器显式 `--experimental-windows-reader-python` 选项；默认Windows仍拒绝。外部完整可信Python安装以`-I -B`启动外部host，禁止自动使用旧盘runtime/PATH；仅本地NTFS，UNC/exFAT/目标内工具路径拒绝。Native调用设计为单组件RootDirectory相对FILE_OPEN、OPEN_REPARSE_POINT、只读权限，检查重解析点/文件身份/硬链接/读取前后元数据，持有祖先句柄；stdio具序号、限长、预算、超时、固定错误类别和直接子进程close确认。未提供write/apply；外部工具路径检查不是恶意本机并发替换沙箱，须信任整个解释器安装和工具目录，不仅python.exe。
+
+冻结 `migration-windows-reader-pddolm84/source`，identity SHA256=`dd41de2e245d90f831b17e137d7596274bb6c9b2e7c272b7fe9c124265471289`，项目base仍`cc71e98711fa8c11385ea04a14fb1ecc112105b0`（base不含未提交实现）。在冻结workbench各执行一次：`python3 -I -B tests/test_shell_migration_windows_reader.py` 11/11；`node --test tests/shell-migration-materials.test.mjs tests/shell-migration-inspect.test.mjs tests/shell-migration-windows.test.mjs` 29/29，均exit0/0跳过，源码前后不变，当前5个代码/测试文件与冻结一致。实际Linux、Node26.12.1、Python3.14.9；TMPDIR为profile scratch、旧版本Git对象仅读。证据 `evidence/p2-shell-migration-16/windows-reader-1/`。统计收集器最初用TAP正则解析spec输出失败；保留原测试日志、不重跑，修正统计解析后归档。
+
+新增测试覆盖生产Python reader的模拟父目录替换/根外读取计数、限额/硬链接/变化/清理及stdio，生产Node连接/解码/序号/超时/坏帧/异常退出；Python native调用只检查ctypes参数构造，Node新host为EventEmitter/Writable计数模拟，**不是Windows API、实际子进程或Windows文件系统验证**。跨平台门仍未关闭：原生ABI/完整CLI成功调用、真实NTFS重解析点和目录替换、进程退出与受信工具部署未验；exFAT不支持且不得要求用户格式化。不要向旧盘部署候选或把实验选项当成已批准实盘检查。`canApply=false`、`writerAvailable=false`、`release_ready=false`；旧管理服务停机/旧入口阻断、迁移writer与外部恢复仍待实现。deleg_b7090fb3只读静态复审已派发待回交，不计独立动态通过。下文“Windows实现未开始”为历史，只有实验候选实现前进，原生验收没有前进。
+
+**材料静态复审收口：** deleg_44c47532回交，在可信稳定本地Git材料库、独立pin输入、非真实目标目录的制包范围内无确定阻塞，未发现迁移授权路径；lead重新核对三文件与已测已审快照一致。复审非阻塞项保留：材料未统一入口128KiB上限、路径检查非抗并发替换沙箱、资源限制非严格峰值内存界、部分异常格式/大小边界未覆盖。另只读检查现有材料四项入口大小为22553/2153/3675/5646字节，均在运行时128KiB限制内，因此不因泛化边界差异撤销该固定候选的字节核验；不推广为任意输入均可运行。19项动态证据仍来自lead，复审未执行测试。材料候选仍不是可安装迁移包，writer/维护停机/Windows边界保持未完成。下文“复审进行中”为历史。
+
+**迁移材料封装（已实现/隔离验证，静态复审待回交）：** lead新增 `scripts/shell-migration-materials.mjs`、`scripts/build-shell-migration-materials.mjs` 和6项生产调用回归。将固定旧参考清单、已独立pin的原外壳JSON、从其精确Git提交读取的13项bootstrap绑定成一个材料对象；非生成shell字节逐项对Git核对，入口guard重核，拒绝混版/缺项/重复/私密路径/哈希变化/覆盖已有输出。Git读取禁用replace对象，修改中的checkout不作为可信来源。始终canApply=false、writerAvailable=false；不提供目标安装目录参数，不提供迁移writer。
+
+冻结identity=`3d940c391ebb9f44c0c6c7a00371e9ec1c1d5869b69a6e4da0d23aeb95cb67ae`，`node --test tests/shell-migration-materials.test.mjs tests/shell-migration-inspect.test.mjs` 19/19通过、0跳过、源码未变。随后实际CLI使用PACKAGE-15原JSON和隔离源码提交d604a3a8887aa1410b8ef72208ff298d57cb8ad1生成材料，退出0；独立Python核验嵌入shell原字节、旧参考、13项Git bootstrap及guard通过。候选1874086字节、SHA256=`fbfa6cb4689f833658b17d61f382a62a73367df477009e22833df1d5df29dcd5`，含50项shell和13项bootstrap；桌面交付目录 `migration-materials-candidate-fbfa6cb4/` 已保存禁止安装说明。原bete0.0.1.zip和PACKAGE-15 JSON未改。证据 `evidence/p2-shell-migration-16/materials-1/`。独立静态审查deleg_44c47532进行中。可信材料仍取决于独立发布者渠道，sidecar不是信任源；此候选不是迁移工具，Windows读取/维护停机/外部恢复writer仍未实现，不放行真实盘。
+
+**清理修正复审收口：** deleg_6bbc705a已回交：限定静态范围无确定阻塞，三个新增测试直接命中生产reader。lead重新核对identity及当前reader/inspector/测试三文件，与已测已审快照一致；接受本次清理修正，不扩展为迁移桥通过。动态13/13来自lead执行，复审者未运行测试。残余边界：close拒绝不保证真实fd已释放；清理异常会覆盖原始读异常；祖先句柄随路径深度增长；withFile中途打开失败叠加close失败仅静态覆盖。保留这些限制，不为非阻塞证据补充反复重跑。下一依赖门仍为受控离线维护、Windows安全读取及外部恢复writer，不允许真实迁移。
+
+**句柄清理修正：** 接续读取已完成的deleg_6ac7acb0记录，确认其静态认可目录替换修正但指出close异常后漏清理。lead已保存修改前四文件快照，root祖先句柄改为全部登记持有，根打开失败、后代读取finally及reader.close统一逐一尝试清理，最后仅抛MIGRATION_CLOSE_FAILED；单个失败不阻断其他句柄的close。修正版identity=`c4aaae96dadb62f02db29d3040e18f638b3f556b83bdbf1fd065ff8918338b79`，隔离13/13通过、0跳过、源码前后不变，证据 `evidence/p2-shell-migration-16/inspect-3/`。三个新增测试调用实际reader，close故障在真实关闭之后注入，证明错误上报及剩余清理尝试，不声称OS实际拒绝关闭时所有句柄必然释放。独立只读复审deleg_6bbc705a已派发，待回交；未改Windows拒绝、canApply=false、无writer边界，也未重新运行先前已通过的外壳包/浏览器测试。下文deleg_6ac7acb0“进行中”为历史状态。
+
+**读取竞态修正：** 独立静态审查deleg_7eed23fe指出旧noLinks/lstat/open分离存在父目录替换窗口；先前7项不能证明根外零读取，撤回该边界的覆盖结论。lead新增Linux专用shell-migration-reader.mjs，从根目录逐层O_DIRECTORY/O_NOFOLLOW打开目录，通过自有/proc/self/fd句柄读取后代，检查器不再对目标使用原路径read。不支持的平台（含Windows）在目标打开前报MIGRATION_CONFINED_READER_UNAVAILABLE，无不安全fallback；导出检查函数也只抛固定原因码。修正版隔离10/10通过、0跳过，identity=`2efb9cbea781c85c462af33170adbbfefe14761a48c1e53bf642683e387ff6d7`，证据 `evidence/p2-shell-migration-16/inspect-2/`。新增真实fs.open边界目录替换（打开前/后）均确认注入，根外合成文件open/read为0；模拟win32只验证拒绝分支，不是Windows执行。独立复审deleg_6ac7acb0进行中。仍非Windows可用检查工具，更非迁移writer。
+
+总监要求继续下一阶段，优先保数据迁移，不要求格式化或重装。核对旧固定f44dc1d源码：bete0.0.1无shellProtocol；旧launch-managed在管理服务空闲时不持有新协议session锁，故“无实例锁”绝非“服务已退出”。不得直接套用shell-v1事务覆盖bootstrap，不能从PID不存在/收据内容推导停机安全。
+
+新增lead核心 `scripts/shell-migration-inspect.mjs`，只有外部工具 `--inspect <绝对目标根目录>`，没有apply入口。参考清单 `manifests/shell-migration-bete001.json` 从旧固定提交80项实际静态文件生成并在检查器固定SHA256；逐项检查安装收据、旧静态字节/逻辑LF、资产收据一致性、runtime记录、已知中断/锁标记及链接/硬链接拒绝。禁止receipt路径访问data、凭据或任意文件，不导入目标代码、不执行目标runtime、不写目标。资产收据不是签名，运行时/内核真实性和停机未证实；成功只返回identity-observed、始终canApply=false。
+
+隔离测试7/7通过，0跳过，源码前后未变；identity=`8525c385a3072d441689189f4f85b778a79310fabf29e0dafd5baae3c81c2932`，证据 `evidence/p2-shell-migration-16/inspect-1/`。覆盖无写入/不泄露、改写收据仍拒绝篡改静态代码、私密/越界路径、现有锁不回收、符号链接、缺项/坏JSON和CLI拒绝apply。测试旧静态字节从本地f44dc1d Git对象读取，安装/资产/runtime记录为合成材料，非真实U盘。独立只读审查deleg_7eed23fe进行中，未宣称独立通过。
+
+尚未完成：受控离线维护边界（阻止旧入口/已加载旧管理服务并发）、固定可信迁移包、bootstrap与shell清单原子发布/断点恢复及外部独立恢复工具、Windows实机验证。检查器不是迁移桥，不放行真实写盘；上一阶段bete0.0.2 JSON与旧包字节均未改。
+
+### P2-SHELL-PACKAGE-15：完整清单回归与本地制品验证完成，未发布
+
+总监授权本阶段全部操作、不再逐项确认；仅用于本阶段开发、隔离验证、制品准备与记录，不外推真实实例/U盘更新或正式发布。首轮45项44通过/1失败为新增测试向confirmShellUpdate误传版本字符串；接口实际要求事务/状态摘要/版本完整身份，修正测试后45/45通过，无跳过，生产校验未改。首轮日志保留。
+
+已测快照identity=`6965b656cd65e67c9961d9c641552dcc5e3726fae3a05e02d44233d250a5c3d7`。为不改写项目工作分支，将该快照固定为**隔离本地仓库**提交 `d604a3a8887aa1410b8ef72208ff298d57cb8ad1`（不是origin已发布源码）。初次制包前置检查发现依赖symlink未被目录式exclude匹配，builder尚未启动；仅修正隔离仓库本地exclude后实际CLI制包一次，TypeScript/Vite及制包退出0、源码干净不变。独立Python核验50文件、逐项SHA/大小/源字节、清单完整性、相对模块依赖及前端资源引用通过。
+
+实际产物 `hermes-shell-bete0.0.2.json`，1315697字节，SHA256=`c2004b68f889f9453dfbbc7b5ec80d3eef807beb33eef397598e125cb63458e2`。同一原字节又通过真实离线读取/应用、确认、显式回滚、中断恢复及完整旧清单/哨兵保持检查。接收端为合成协议1旧版本bete0.0.0，内核身份与control-ready观察为合成；不是bete0.0.1升级、真实内核启动或Windows/U盘验收。临时安装目录已清理。
+
+本地审查候选保存到桌面交付目录 `bete0.0.2-shell-candidate-c2004b68/`，含JSON、校验和、来源记录、限制说明及已验证isolated-source.bundle，以免scratch回收丢失来源。证据 `evidence/p2-shell-package-15/`。已交付bete0.0.1不支持shell-v1，**禁止将本候选直接装到旧盘**；在线Release来源/标签核验、兼容的协议1实装基线/旧版迁移桥和Windows实机尚待。项目工作分支HEAD仍为cc71e987；新测试/记录尚未提交推送，未合入正式分支、未发布。下文“待批准/未执行”均保留为历史申请。
+
+**完整清单制包调用链（新增测试，待批准执行）：** 新增 `workbench/tests/shell-update-package.test.mjs`，读取实际packageFiles允许清单与不可替换bootstrap源码，调用真实createShellBundle → loadOfflineUpdate → applyShellBundle，补4项：全清单逐字节应用/启动登记确认、显式回滚全量旧状态、写入新资产后中断再恢复、离线固定哈希拒绝变更字节。校验bootstrap/data/runtime/vendor合成哨兵不变；不读取任何真实用户资料。版本bete0.0.2→bete0.0.3、前端资产、项目commit及内核观察为明确合成夹具，不是实际bete0.0.3发布，不是bete0.0.1升级桥，也不是CLI干净提交制包或原生启动证据。生产代码未改，未执行。冻结 `shell-package-chain-_42k8vte/source`，identity=`37888baf518a3a3e3b617e511b6171248e454ccb0d97d4607da165715278978d`；申请一次 `node --test tests/shell-update-package.test.mjs tests/shell-update-service.test.mjs tests/shell-update.test.mjs`（cwd为冻结workbench，TMPDIR为profile scratch），仅临时文件/合成进程与依赖接缝，无网络/安装/模型/真实U盘。失败停批。CLI实际更新制品仍需另行固定干净源码并制备核验，不使用HEAD冒充WIP源码身份。
+
+**最新验证状态（2026-10-29）：** 浏览器v3获批单次执行通过，methodVersion=3、10项检查完成、退出0；冻结identity=`7803e2e30d61a32d782cfab83704b73a872d002247625594e3a218d8b1e888b6`，源码前后不变。Chrome正常退出0/无signal、cleaned=true。已覆盖实际编译页面、认证门禁/撤销、更新检查、暂存非安装提示、无版本、错误隐私投影和旧协议404；错误JSON是单独计数的一次回环请求验证，不是原浏览器响应正文。shellUpdates仍为合成adapter，未访问GitHub、执行安装或模型。证据 `evidence/p2-shell-recovery-14/browser-v3/`。此前Node130/Python20/validate19/构建为attempt-2的历史结果，本轮不重跑；下文“浏览器未验/失败”是保留历史，不再表示本轮状态。真实更新包、跨版本链路及Windows/U盘验收仍待，未提交推送发布。
+
+总监已明确其他会话停止修改、由lead独占接管。实际基线 `cc71e98711fa8c11385ea04a14fb1ecc112105b0`；完整继承WIP先保存到profile scratch，接管identity SHA256 `54a47345b7cff2e0e3fe5609b97f8bed1b76185d1c9f408a1ee19950af5593fb`。保留已有网络/事务/服务/CLI/页面/首次安装接线与测试，不另写替代系统。继承源码声明下一测试基线bete0.0.2；不替换或重命名已交付bete0.0.1.zip，也未分配GitHub Release。
+
+lead已亲自修正：响应体停滞时取消必须结算；session锁release幂等；已安装状态严格校验源码SHA、必需文件及父目录别名；恢复journal与前后状态逐项绑定，缺失/截断/错误哈希不得清除阻塞；人工确认后再次核对发布来源与缓存；未知声明协议不得降级启动。补充真实service/network/staging/apply调用链的合成边界回归，以及journal拒绝/会话锁回归。所有新增断言均尚未执行。
+
+独立静态审查 `deleg_39f81cfd` 分别检查继承快照的核心生命周期和网络/页面/交付接线；不得将其结论当作修改后版本或实测结果。当前未运行测试、构建、安装或更新真实实例。待消化审查并补齐接口后冻结统一批次，按lead门禁向总监申请一次集中验证，不沿用旧制包批准。
+
+续接只读核对发现工作区已含不可替换 `shell-update-start.mjs`、入口租约传递、marker绑定journal摘要和原子发布、相对assets支持以及制包前重建。已保留这些实现，不按压缩摘要中较早的失败patch重复覆盖。再次保存当前受控源码至profile scratch的 `shell-update-resume-2_8_mkki/source`，identity=`1c092a676d3ca9c7f370f97c7927973318b81f850c093d46a198863f83f1a707`；这仅是编辑前保存，不是验证证据。
+
+本次继续实现：不可替换入口在加载可替换模块前核对完整已安装文件哈希；恢复时核对本次未替换但仍保留的旧文件，损坏不能宣称恢复完成；离线导入同一JSON更新包，通过用户从独立核实发布者渠道取得的SHA-256固定字节，不自动信任同包sidecar，确认后重新读取并复核，复用在线安装的锁/白名单/事务。补充实际入口锁先于加载、导入失败释放、legacy共享实例锁、启动前拒绝损坏资产、恢复保留文件、离线来源拒绝与真实apply回归。结构性journal测试重算合成marker摘要，避免所有用例都只命中最前面的摘要检查。制包类型检查与现有npm build的 `--noEmit` 一致。首次安装说明、页面离线提示同步到bete0.0.2开发状态；所有断言未执行。
+
+独立静态复审 `deleg_73e040bf` 检查冻结identity=`681f7e12e60af2e83730fe7387026c397cb23105909b78e8ba2d138e5e810f5e`，确认Web PowerShell分支仍直调可替换legacy模块，缺少租约而确定拒绝协议1启动。lead对照实际caller确认后修正 `start-web-workbench.ps1`：先走不可替换bootstrap；缺失bootstrap但版本声明协议时，拒绝旧路径降级。同样补齐P2 PowerShell入口的缺失bootstrap门禁。只读计算入口逻辑LF哈希发现guard清单仍含旧launch/legacy身份，已随本次Web入口改动同步三个精确哈希；这是安装一致性登记，不是签名或运行验证。
+
+按复审指出的覆盖缺口，`missing-old-file`改为删除非必需的retained文件，避免先被必需index校验截断；新增真实native-entry-manager采用bootstrap锁租约、确认退出后释放、启动未知保锁及错误租约拒绝的合成断言。PowerShell新增断言仅检查源码调用顺序，不冒充Windows执行。复审只覆盖修改前冻结；本次修正和补测仍未独立复审、未执行，真实CLI交互/完整launcher租约链仍待。初次联合patch因上下文不唯一失败且没有写入，重读后已成功应用；没有因此运行任何测试。
+
+### P2-SHELL-RECOVERY-14：重启后保守恢复与启动确认，源码待审待测
+
+**浏览器v2单次重验：** 总监要求继续下一步后，lead仅给browser runner补充启动阶段时间点、固定错误码、Chrome关闭状态与本地有界stderr（最多32768字符，原文不进入公开JSON），方法版本升为2，未改生产源码或增加重试。冻结identity=`d5b94899f34e425b06c0a877e4bab79e83ba3b2806bbcb465a9197c58d7c6637`；一次浏览器命令退出1，源码前后不变。此次Chrome建页/连接/加载实际App成功，正常退出code0、signal=null，cleaned=true。已完成编译、未认证禁用、真实HTTP检查、下载暂存提示和无可用版本这5项检查；随后在private-failure阶段遇到CDP_REJECTED，后续身份撤销/旧实例等未完成，立即停批。已观察check接口409，阶段含Network.getResponseBody，但未保留具体协议拒绝原因，不能断言页面泄密或生产更新失败。无GitHub/安装/模型请求。证据 `evidence/p2-shell-recovery-14/browser-v2/`；本次缩小故障范围，但不能追认上次chrome阶段失败根因，也不是整套浏览器通过。
+
+**Chrome专项诊断：** 总监要求检测启动后，2026-10-29仅执行一次隔离空白页诊断，复用已测冻结的CDP驱动和相同启动参数，保留有界stderr。实测Browser.getVersion返回Chrome/151.0.7922.173，CDP连接及about:blank求值成功；本次未复现无法启动。stderr存在DBus连接报错，但这些报错没有阻止本次CDP/空白页检查，不能据此认定此前浏览器失败根因。正常关闭未获确认，驱动最终对本次自有Chrome使用SIGKILL，不能将退出码0/cleaned=true解释为正常退出；随后只读检查未见携带本次profile/temp路径的Chrome进程且两目录已删除。没有读取个人浏览器资料、访问外部页面或重跑更新业务浏览器测试。诊断证据 `evidence/p2-shell-recovery-14/chrome-start-1/`；此前runner失败原因和浏览器业务验收仍待，不重复已通过Node/Python/构建。
+
+**修正版获批执行覆盖：** 2026-10-29在冻结identity `2049257deb248344112e0e5239d94e8f9ed0c3c765b99759ce1a5540bb4fd91e` 上，原第2–6项各一次。Node130/130（0失败/取消/跳过）、Python20/20、validate19组件、tsc/Vite构建通过，均退出0；前次Settings导入映射失败与新增异步关闭保锁断言已取得本次通过证据。浏览器脚本退出1，停在chrome准备阶段，仅新前端编译完成，更新status/check/stage调用均0；不能说浏览器业务验证通过。脚本报告cleaned=true、服务close一次，无模型/GitHub/安装执行。原runner丢弃Chrome stderr，原因尚未确认，不推定为产品缺陷或某一历史环境故障。严格停批，无自动重跑或额外浏览器诊断启动。源码前后哈希一致；精确命令/退出码、脱敏日志、构建资产及源码身份归档 `evidence/p2-shell-recovery-14/attempt-2/`，保留attempt-1失败历史。此段覆盖下文“尚未执行/未修复”的历史状态；浏览器、真实制品与Windows/U盘门禁仍未关闭。
+
+**停批后修正：** 总监要求继续修复开发后，lead补齐 `merge-handoff.test.mjs` 的ShellUpdatePanel文案导入映射；保留全部未认证禁用/非伪成功断言，增加外壳真实入口文案与未下载状态断言。转译测试装载器对未映射的相对静态导入/重导出提前报出文件和specifier，避免再次用嵌套data URL输出整份转译源码，并新增拒绝用例。另补实际bootstrap→launcher的有界close屏障回归，在关闭pending时直接检查入口锁仍被持有，释放屏障后才可重新获取锁；仍为合成监听/浏览器，非Windows实机。仅修改这两份测试，生产源码不变，未修改原失败冻结或日志，未执行任何重跑。下一次统一验证范围为原第2–6项各一次，不重复第1项语法检查；需另行批准，不把开发指令作为自动重跑授权。
+
+**集中验证执行覆盖：2026-10-29总监批准后，在冻结identity `40318c17d3c2678a10f523a2636d659754dbf59297ba8dfcc79fba4561ff2910` 上执行第1/2项各一次。** builder语法检查退出0；Node定向128项中127通过、1失败、0取消/跳过，退出1，立即停批。失败为 `merge-handoff.test.mjs` 的未连接Settings静态渲染：测试data-URL转译器给ShellUpdatePanel遗漏 `../data/mockData` 导入映射，实际报 `ERR_UNSUPPORTED_RESOLVE_REQUEST`，尚未到达页面断言。这是已观察的测试装载失败，不是更新事务失败或页面业务通过。只读定位完成，未修改修复、未重跑；Python、validate、build、browser四项未执行。源码执行前后哈希一致；本次没有Windows查询/重启、GitHub请求、真实模型、真实U盘操作或发布。原始日志保留scratch，脱敏日志、精确命令/退出码及源码清单归档 `evidence/p2-shell-recovery-14/attempt-1/`。本段覆盖以下历史“尚未执行”表述；整批未通过，修正和后续执行另报批准。
+
+总监“开始吧”后继续本批开发，未将其视为尚未列明命令的测试许可。编辑前再次保存完整受控快照 `shell-recovery-before-_amoyudy/source`，identity=`3fa2dc5bf1c4a6e8b8cd62bda559370f9696d0b86c33895971352c93b21adbee`。未运行项目模块、测试、构建、实例或模型。
+
+- 残锁记录改为绑定根路径、锁作用域、随机nonce和本机观察值；Windows通过只读 `reg.exe query` 取得MachineGuid，与主机名组合后仅保存哈希，同时记录 `os.uptime()`。不写注册表、不保存原始标识、不上传。普通native实例锁在协议1根下也转到同一不可替换锁实现，旧根保持原格式。
+- 新增显式CLI选项5：仅在同一Windows安装、同一路径且当前系统运行时长比锁记录低超过60秒时，隔离旧锁到确定性、非空、永不自动删除的同级审计目录。先验证全部锁，再逐项重核身份；不以PID/墙上时钟/人工确认替代证据，不强杀进程。此为**保守子集**：旧格式、owner未写完的锁、跨机/路径变化、运行时长条件不足、克隆/虚拟机快照回退及网络共享不在自动恢复范围，仍需人工审查，不能宣称任意崩溃恢复已闭合。仅隔离残锁，不代替选项2的文件恢复。
+- 新增持久启动状态：`awaiting-start` → 真实管理监听建立后 `control-ready` → 正常停止后用户显式确认 `confirmed`；回滚记录 `restored`。服务启动不冒充页面或模型成功。未确认前阻止下一次更新，保留回滚对象；CLI选项6确认，选项7查看状态。确认绑定精确事务和installed-state哈希，迟到确认不能跨代。真实launcher登记失败后须先关闭已建服务，关闭失败保留锁。
+- 补齐batch入口分支：存在新bootstrap时优先使用，发行基线缺bootstrap时拒绝直接Python回退；保留无版本清单的旧P0/P2路径。入口清单同步逻辑LF哈希，launch.bat保持CRLF。
+- 新写回归包括：同机uptime回退/跨机与无证据拒绝、旧锁记录保留、未知第二锁时零隔离、新锁竞态、未确认禁止叠加更新、错误租约拒绝、确认与回滚状态；实际交互CLI函数在合成终端确认期间修改离线文件须拒绝apply。测试使用合成host/内核和自有临时文件，不是Windows或真实重启证据；原helper两次读取用例已改名，避免混称CLI确认覆盖。首装fixture跟随完整BOOTSTRAP_PATHS，避免漏掉新增start/host模块。
+
+实现依据只读查阅Microsoft GetTickCount64说明及libuv v1.51.0 `src/win/util.c` 的 `uv_uptime`（调用GetTickCount64）；未执行Windows采样，尚须核对包内固定Node及实际重启行为。网页提取工具不可用后改用公开源码读取，没有安装或修改工具配置。
+
+独立复审 `deleg_be5252c9` 已回交：核心在声明支持范围的合作入口下未发现确定互斥/恢复误放行缺陷，非执行通过；交付审查发现首装回读硬编码清单遗漏host及UI测试把常驻离线说明误当staged提示。lead已修：独立installer清单加入host并导出只读契约供与BOOTSTRAP_PATHS逐项比较，保持首装ZIP不依赖尚未获取的项目模块；补损坏host实际caller回归。UI改为断言staged专属note区域出现/消失，不删除身份隔离断言；文案与readonly Props对齐既有结构检查规范，测试加载真实文案。
+
+补齐审查提出的执行证据缺口的测试源码：在两恢复者都通过最终重核后，用有界屏障控制真实rename交错，新锁出现后第二次rename须失败且隔离旧记录原字节保留；实际bootstrap→实际launch函数调用链覆盖登记失败、close成功释放／close失败保锁、正常停止后显式确认。为此加入仅本地函数参数的依赖注入，不从HTTP接收这些参数；默认生产依赖不变。launcher回归的监听/浏览器/系统前置为替身，不冒充真实HTTP监听或Windows，测试尚未执行。修正后的快照及统一验证批次见HANDOFF；新增生产测试接缝与文案增量仍需静态复审。
+
+修正后增量静态复审 `deleg_a5a414b9` 已回交：限定生产修正未发现新增确定阻塞，但发现默认测试中的两处旧夹具未适配租约释放。lead核对后仅改测试：`lifecycle-boundaries.test.mjs` 的生产shutdown提取器注入shellSession并计数，断言control关闭失败不释放、重试成功后依次释放租约/关闭输入；`launcher-zh.test.mjs` 的旧连续字符串断言适配正确的关闭顺序，没有删除生产释放调用。两文件加入HANDOFF统一定向批次，避免定向绿灯遗漏默认回归。生产源码保持复审字节不变，新测试增量未经执行/独立复审。bootstrap→launcher合成测试证明范围仍不包含真实监听，也未以暂停close直接证明全部异步释放时序。
+
+剩余门禁：冻结后的集中回归/类型/构建/浏览器验证、实际更新制品和跨版本全链路、Windows重启/文件占用/断电与真实首装验收。目录项持久化、缺损owner锁恢复仍是明确限制，原子替换不是Windows断电保证；克隆/快照/网络共享只是不支持的适用前提，并没有自动检测排除这些环境。持久安装确认状态目前由CLI选项7显示，Web仅检查/下载状态。当前没有新的可安装交付，旧U盘及bete0.0.1.zip未操作；release_ready=false。
+
 ## 当前交付请求：bete0.0.1制包与独立核验完成，Windows仍待验
 
 总监批准后，修正版核验器对原ZIP实际执行一次，退出0；没有重建或修改包。6194个ZIP文件（含清单）、6193个载荷文件，CRC、路径/类型/大小写、精确清单/逐文件大小与哈希、版本/源码原字节、bootstrap相对导入闭包、CRLF启动器、私密文件策略、五份锁定供应商材料逐字节投影与精确空npm配置省略全部通过。官方Python缓存同样按原归档字节校验，没有放宽多余文件/变化字节拒绝。

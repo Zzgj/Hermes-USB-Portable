@@ -4,20 +4,39 @@ import {tmpdir} from 'node:os';
 import {join,isAbsolute} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createNativeProcessProtocol} from './native-process-protocol.mjs';
+import {parseInstallerFailureFrame,installerReasons,parseCommandProgress} from './installer-diagnostics.mjs';
+
+export const COMMAND_TIMEOUT_MS=30*60*1000;
+export const ASSEMBLY_TIMEOUT_MS=2*60*60*1000;
 
 const error=(reason,treeExited=false)=>Object.assign(new Error(reason),{treeExited});
 const outputLimit=16*1024*1024;
+const commandReasons=new Set(['INSTALL_DISK_FULL','INSTALL_PERMISSION','NETWORK_TLS','NETWORK_AUTH','GIT_REVISION_MISSING','NETWORK_DNS','NETWORK_TIMEOUT','NETWORK_CONNECT','NETWORK_HTTP','COMMAND_FAILED','DEPENDENCY_CONFIG','DEPENDENCY_INSTALL','DEPENDENCY_LOCK_MISMATCH','DEPENDENCY_EXTRA_MISSING','DEPENDENCY_RESOLUTION','DEPENDENCY_PLATFORM','DEPENDENCY_BUILD','DEPENDENCY_DOWNLOAD']);
 
 // Only the private supervisor can confirm teardown. Worker receipts and direct
 // child exit alone cannot authorize another command, cleanup, or ready.flag.
-export async function executeExperimentCommand(file,args,{python,cwd,env,timeoutMs=30*60*1000,stopMs=15_000}={},
+export async function executeExperimentCommand(file,args,{python,cwd,env,scope='command',timeoutMs=COMMAND_TIMEOUT_MS,stopMs=15_000,onProgress}={},
  {platform=process.platform,spawnHost=spawn,scratch=tmpdir()}={}){
  if(platform!=='win32')throw error('WINDOWS_REQUIRED',true);
  if(![file,python,cwd,scratch].every(p=>typeof p==='string'&&isAbsolute(p)&&!p.includes('\0'))||
   !Array.isArray(args)||args.some(a=>typeof a!=='string'||a.includes('\0'))||!env||typeof env!=='object'||
-  !Number.isInteger(timeoutMs)||timeoutMs<1||timeoutMs>30*60*1000||
+  !['command','assembly'].includes(scope)||!Number.isInteger(timeoutMs)||timeoutMs<1||
+  timeoutMs>(scope==='assembly'?ASSEMBLY_TIMEOUT_MS:COMMAND_TIMEOUT_MS)||
   !Number.isInteger(stopMs)||stopMs<1||stopMs>30_000)throw error('EXPERIMENT_COMMAND_ARGUMENTS',true);
  const directory=await mkdtemp(join(scratch,'experiment-command-'));
+ let reading=null,lastProgress='',progressClosed=false;
+ const reportProgress=()=>reading??=(async()=>{
+  if(typeof onProgress!=='function'||progressClosed)return;
+  try{
+   const path=join(directory,'progress.json'),info=await lstat(path);
+   if(!info.isFile()||info.isSymbolicLink()||info.size>1024)return;
+   const data=parseCommandProgress(JSON.parse(await readFile(path,'utf8')));
+   if(!data||progressClosed)return;
+   const key=JSON.stringify(data);if(key===lastProgress)return;
+   lastProgress=key;onProgress(data);
+  }catch{} // Display is advisory, never lifecycle or success evidence.
+ })().finally(()=>{reading=null;});
+ const progressTimer=typeof onProgress==='function'?setInterval(()=>{void reportProgress();},500):null;
  let treeExited=false;
  try{
   const completion=await new Promise((resolve,reject)=>{
@@ -68,24 +87,32 @@ export async function executeExperimentCommand(file,args,{python,cwd,env,timeout
    });
   });
   if(!completion.treeExited)throw error('EXPERIMENT_COMMAND_TREE_UNCONFIRMED');
+  await reportProgress();await reportProgress();
   const receiptPath=join(directory,'result.json'),outputPath=join(directory,'stdout.bin');
   for(const [path,limit] of [[receiptPath,1024],[outputPath,outputLimit]]){
    const info=await lstat(path);
    if(!info.isFile()||info.isSymbolicLink()||info.size>limit)throw error('EXPERIMENT_COMMAND_RECEIPT',true);
   }
   const receipt=JSON.parse(await readFile(receiptPath,'utf8'));
-  if(!receipt||Object.keys(receipt).sort().join(',')!=='bytes,exitCode,schema'||receipt.schema!==1||
+  if(!receipt||Object.keys(receipt).sort().join(',')!=='bytes,exitCode,reason,schema'||receipt.schema!==2||
    !Number.isSafeInteger(receipt.bytes)||receipt.bytes<0||receipt.bytes>outputLimit||
-   !Number.isInteger(receipt.exitCode)||receipt.exitCode<0||receipt.exitCode>0xffffffff)throw error('EXPERIMENT_COMMAND_RECEIPT',true);
-  if(receipt.exitCode!==0)throw error('EXPERIMENT_COMMAND_FAILED',true);
+   !Number.isInteger(receipt.exitCode)||receipt.exitCode<0||receipt.exitCode>0xffffffff||
+   (receipt.exitCode===0?receipt.reason!==null:!commandReasons.has(receipt.reason)))throw error('EXPERIMENT_COMMAND_RECEIPT',true);
   const bytes=await readFile(outputPath);
   if(bytes.length!==receipt.bytes)throw error('EXPERIMENT_COMMAND_RECEIPT',true);
+  if(receipt.exitCode!==0){
+   const detail=scope==='assembly'&&bytes.length<=4096?parseInstallerFailureFrame(bytes.toString('utf8')):null;
+   // Only after the outside supervisor proved teardown; never use an inner
+   // error frame to claim success or to repair missing supervisor evidence.
+   throw Object.assign(error(detail?.reason??receipt.reason,true),{exitCode:detail?.exitCode??receipt.exitCode,...(detail?{step:detail.step}:{})});
+  }
   return new TextDecoder('utf-8',{fatal:true}).decode(bytes);
  }catch(cause){
   // Preserve only fixed categories; neither raw tool output nor paths escape.
-  if(cause instanceof Error&&/^EXPERIMENT_COMMAND_[A-Z_]+$/.test(cause.message))throw cause;
+  if(cause instanceof Error&&(/^EXPERIMENT_COMMAND_[A-Z_]+$/.test(cause.message)||commandReasons.has(cause.message)||scope==='assembly'&&Object.hasOwn(installerReasons,cause.message)))throw cause;
   throw error('EXPERIMENT_COMMAND_RECEIPT',treeExited);
  }finally{
+  clearInterval(progressTimer);progressClosed=true;if(reading)await reading;
   // Unknown teardown retains all evidence. No automatic deletion/retry/reuse.
   if(treeExited){
    try{await rm(directory,{recursive:true,force:true});}

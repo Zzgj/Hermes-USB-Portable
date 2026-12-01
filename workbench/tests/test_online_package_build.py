@@ -20,8 +20,10 @@ assert SPEC is not None and SPEC.loader is not None
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
 COMMIT = '1' * 40  # Synthetic Git identity, never an actual delivery revision.
+VERSION = json.loads((SCRIPTS.parents[1] / 'manifests/portable-release.json').read_text())['version']
 BOOTSTRAP = (
-    'install-online-experiment.mjs', 'material-path.mjs',
+    'installer-gui-server.mjs', 'installer-gui-state.mjs',
+    'install-online-experiment.mjs', 'material-path.mjs', 'installer-diagnostics.mjs', 'installer-recovery.mjs',
     'experiment-command.mjs', 'native-process-protocol.mjs',
     'native-entry-host.py', 'windows-job-host.py', 'experiment-command-worker.py',
 )
@@ -42,9 +44,13 @@ class OnlineBuildContractTests(unittest.TestCase):
         self.archives.mkdir()
         self.output = self.root / 'output'
         self.status = b''
+        self.history_count = b'1\n'
         self.git_calls = []
         self.make_archives()
         self.source = {'workbench/scripts/' + name: (SCRIPTS / name).read_bytes() for name in BOOTSTRAP}
+        for name in ['index.html', 'style.css', 'app.mjs']:
+            self.source['workbench/installer-ui/' + name] = (SCRIPTS.parent / 'installer-ui' / name).read_bytes()
+        self.source['workbench/scripts/installer-gui-launch.vbs'] = (SCRIPTS / 'installer-gui-launch.vbs').read_bytes()
         self.source['docs/p2/ONLINE-TEST-START.md'] = b'# Synthetic first-use guide\n'
         self.source['manifests/portable-release.json'] = (SCRIPTS.parents[1] / 'manifests/portable-release.json').read_bytes()
         self.lock_archives()
@@ -91,8 +97,16 @@ class OnlineBuildContractTests(unittest.TestCase):
             return (COMMIT + '\n').encode()
         if args == ['status', '--porcelain=v1', '--untracked-files=all']:
             return self.status
+        if args == ['rev-list', '--count', 'HEAD']:
+            return self.history_count
         if len(args) == 2 and args[0] == 'show' and args[1].startswith(COMMIT + ':'):
             return self.source[args[1][len(COMMIT) + 1:]]
+        if args[:2] == ['bundle', 'create'] and len(args) == 4 and args[3] == 'HEAD':
+            Path(args[2]).write_bytes(b'synthetic-git-bundle-not-executable')
+            return b''
+        if args[:2] == ['bundle', 'verify'] and len(args) == 3:
+            self.assertEqual(Path(args[2]).read_bytes(), b'synthetic-git-bundle-not-executable')
+            return b''
         self.fail('Unexpected Git command at synthetic boundary')
 
     def test_build_writes_exact_archive_manifest_projection_and_checksum(self):
@@ -100,20 +114,21 @@ class OnlineBuildContractTests(unittest.TestCase):
         archive = Path(result['archive'])
         self.assertEqual(archive.parent, self.output)
         self.assertEqual(result['projectCommit'], COMMIT)
-        self.assertEqual(result['version'], 'bete0.0.1')
-        self.assertEqual(archive.name, 'bete0.0.1.zip')
+        self.assertEqual(result['version'], VERSION)
+        self.assertEqual(archive.name, VERSION + '.zip')
         self.assertEqual(result['status'], 'built-not-verified')
         self.assertFalse(result['release_ready'])
         self.assertEqual(result['sha256'], sha(archive.read_bytes()))
         self.assertEqual(Path(str(archive) + '.sha256').read_text(), result['sha256'] + '  ' + archive.name + '\n')
-        prefix = 'bete0.0.1/'
+        prefix = VERSION + '/'
         with zipfile.ZipFile(archive) as zipped:
             self.assertIsNone(zipped.testzip())
             names = zipped.namelist()
             self.assertEqual(len(names), len(set(name.casefold() for name in names)))
             manifest = json.loads(zipped.read(prefix + 'online-package.json'))
             self.assertEqual(manifest['projectCommit'], COMMIT)
-            self.assertEqual(manifest['version'], 'bete0.0.1')
+            self.assertEqual(manifest['version'], VERSION)
+            self.assertEqual(manifest['projectSource'], 'bundled-git')
             self.assertEqual(zipped.read(prefix + 'manifests/portable-release.json'), self.source['manifests/portable-release.json'])
             self.assertFalse(manifest['release_ready'])
             self.assertTrue(manifest['requiresNetwork'])
@@ -121,10 +136,12 @@ class OnlineBuildContractTests(unittest.TestCase):
             inventory = {entry['path']: entry for entry in manifest['files']}
             expected = {'runtime/python/python.exe', 'runtime/node/node.exe',
                         'runtime/node/node_modules/npm/bin/npm-cli.js', 'runtime/uv/uv.exe',
-                        'runtime/bin/rg.exe', 'archives/portablegit.exe',
+                        'runtime/bin/rg.exe', 'archives/portablegit.exe', 'archives/project.bundle',
                         'runtime-components.windows-x64.json', 'START-HERE.md', 'Install-Online.bat',
                         'manifests/portable-release.json'}
             expected.update('workbench/scripts/' + name for name in BOOTSTRAP)
+            expected.update(['Install-GUI.vbs', 'Install-GUI.bat'])
+            expected.update('workbench/installer-ui/' + name for name in ['index.html', 'style.css', 'app.mjs'])
             self.assertEqual(set(inventory), expected)
             self.assertEqual(len(inventory), len(manifest['files']))
             self.assertEqual(set(names), {prefix + path for path in expected} | {prefix + 'online-package.json'})
@@ -161,7 +178,7 @@ class OnlineBuildContractTests(unittest.TestCase):
     def test_release_identity_rejected_before_extraction(self):
         original = json.loads(self.source['manifests/portable-release.json'])
         for change in ({'version': '../escape'}, {'version': 'CON'}, {'version': 'bete0.0.1 '},
-                       {'schema': True}, {'hermesCommit': '0' * 40}, {'release_ready': True},
+                       {'schema': True}, {'shellProtocol': True}, {'shellProtocol': 2}, {'hermesCommit': '0' * 40}, {'release_ready': True},
                        {'updateCapability': 'available'}, {'distribution': {'kind': 'github-releases', 'repository': 'other/repository'}}):
             with self.subTest(change=change):
                 self.source['manifests/portable-release.json'] = json.dumps({**original, **change}).encode()
@@ -186,6 +203,12 @@ class OnlineBuildContractTests(unittest.TestCase):
         self.assertFalse((self.repository / 'output').exists())
         self.assertEqual(self.git_calls, [])
 
+    def test_repository_history_is_not_silently_distributed(self):
+        self.history_count = b'2\n'
+        with self.assertRaisesRegex(ValueError, 'HISTORY_FREE_SOURCE_REQUIRED'):
+            MODULE.build(self.repository, self.archives, self.output)
+        self.assertFalse(self.output.exists())
+
     def test_dirty_source_rejects_before_archive_extraction(self):
         self.status = b'?? synthetic-untracked.txt\n'
         with patch.object(MODULE, 'extract_locked', wraps=MODULE.extract_locked) as extract:
@@ -200,9 +223,9 @@ class OnlineBuildContractTests(unittest.TestCase):
         self.lock_archives()
         with self.assertRaisesRegex(ValueError, 'VENDOR_NPMRC_NOT_EMPTY_REGULAR_FILE'):
             MODULE.build(self.repository, self.archives, self.output)
-        config = self.output / 'bete0.0.1/runtime/node/node_modules/npm/.npmrc'
+        config = self.output / VERSION / 'runtime/node/node_modules/npm/.npmrc'
         self.assertEqual(config.read_bytes(), b'synthetic-setting=true\n')
-        self.assertFalse((self.output / 'bete0.0.1/online-package.json').exists())
+        self.assertFalse((self.output / VERSION / 'online-package.json').exists())
         self.assertEqual(list(self.output.glob('*.zip')), [])
         self.assertEqual(list(self.output.glob('*.sha256')), [])
 

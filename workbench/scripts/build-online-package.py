@@ -17,7 +17,8 @@ import zipfile
 
 BASELINE = '28044757aabd34010bd9f5f3e3f82b0906b46241'
 BOOTSTRAP = [
-    'install-online-experiment.mjs', 'material-path.mjs',
+    'installer-gui-server.mjs', 'installer-gui-state.mjs',
+    'install-online-experiment.mjs', 'material-path.mjs', 'installer-diagnostics.mjs', 'installer-recovery.mjs',
     'experiment-command.mjs', 'native-process-protocol.mjs',
     'native-entry-host.py', 'windows-job-host.py', 'experiment-command-worker.py',
 ]
@@ -28,7 +29,7 @@ def digest(data):
 
 
 def material_path(name):
-    return bool(re.fullmatch(r'[A-Za-z0-9_.@+() /-]+', name)) and all(
+    return bool(re.fullmatch(r'[A-Za-z0-9_.@+()\[\] /-]+', name)) and all(
         part not in ('', '.', '..') and not part.endswith(('.', ' '))
         and not re.match(r'^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)', part, re.I)
         for part in name.split('/'))
@@ -127,14 +128,18 @@ def build(repository, archives, output):
     commit = git('rev-parse', 'HEAD').decode().strip()
     if not re.fullmatch('[a-f0-9]{40}', commit) or git('status', '--porcelain=v1', '--untracked-files=all'):
         raise ValueError('CLEAN_FIXED_SOURCE_REQUIRED')
+    # Bundle only an explicitly prepared history-free source snapshot. Never
+    # distribute old commits, local reflogs or a developer's repository config.
+    if git('rev-list', '--count', 'HEAD').strip() != b'1':
+        raise ValueError('HISTORY_FREE_SOURCE_REQUIRED')
     release_bytes = git('show', f'{commit}:manifests/portable-release.json')
     release = json.loads(release_bytes)
     version = release.get('version') if isinstance(release, dict) else None
-    if (not isinstance(version, str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9.-]{0,63}', version)
+    if (not isinstance(version, str) or not re.fullmatch(r'bete(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})', version)
             or not material_path(version) or type(release.get('schema')) is not int or release.get('schema') != 1
             or release.get('product') != 'Hermes-USB-Portable' or release.get('channel') != 'test'
             or release.get('hermesCommit') != BASELINE or release.get('release_ready') is not False
-            or release.get('updateCapability') != 'unavailable'
+            or release.get('updateCapability') != 'shell-v1' or type(release.get('shellProtocol')) is not int or release.get('shellProtocol') != 1
             or release.get('distribution') != {'kind': 'github-releases', 'repository': 'Zzgj/Hermes-USB-Portable'}):
         raise ValueError('RELEASE_IDENTITY_INVALID')
     lock_bytes = git('show', f'{commit}:manifests/runtime-components.windows-x64.json')
@@ -165,6 +170,9 @@ def build(repository, archives, output):
     omitted = [omit_empty_vendor_npmrc(root / 'runtime' / 'node')]
     (root / 'archives').mkdir()
     shutil.copyfile(archives / 'portablegit.archive', root / 'archives' / 'portablegit.exe')
+    project_bundle = root / 'archives' / 'project.bundle'
+    git('bundle', 'create', str(project_bundle), 'HEAD')
+    git('bundle', 'verify', str(project_bundle))
     (root / 'runtime-components.windows-x64.json').write_bytes(lock_bytes)
     (root / 'manifests').mkdir()
     (root / 'manifests/portable-release.json').write_bytes(release_bytes)
@@ -173,10 +181,22 @@ def build(repository, archives, output):
         path = root / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(git('show', f'{commit}:{relative}'))
+    for name in ['index.html', 'style.css', 'app.mjs']:
+        relative = 'workbench/installer-ui/' + name
+        path = root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(git('show', f'{commit}:{relative}'))
+    launcher = git('show', f'{commit}:workbench/scripts/installer-gui-launch.vbs')
+    (root / 'Install-GUI.vbs').write_bytes(launcher.replace(b'\r\n', b'\n').replace(b'\n', b'\r\n'))
     (root / 'START-HERE.md').write_bytes(git('show', f'{commit}:docs/p2/ONLINE-TEST-START.md'))
     (root / 'Install-Online.bat').write_bytes((
-        '@echo off\r\nsetlocal\r\nset "NODE_OPTIONS="\r\nset "NODE_PATH="\r\n'
+        '@echo off\r\nsetlocal\r\nchcp 65001 >nul\r\nset "NODE_OPTIONS="\r\nset "NODE_PATH="\r\n'
         '"%~dp0runtime\\node\\node.exe" "%~dp0workbench\\scripts\\install-online-experiment.mjs"\r\n'
+        'set "RESULT=%ERRORLEVEL%"\r\necho.\r\npause\r\nexit /b %RESULT%\r\n'
+    ).encode('ascii'))
+    (root / 'Install-GUI.bat').write_bytes((
+        '@echo off\r\nsetlocal\r\nchcp 65001 >nul\r\nset "NODE_OPTIONS="\r\nset "NODE_PATH="\r\n'
+        '"%~dp0runtime\\node\\node.exe" "%~dp0workbench\\scripts\\installer-gui-server.mjs"\r\n'
         'set "RESULT=%ERRORLEVEL%"\r\necho.\r\npause\r\nexit /b %RESULT%\r\n'
     ).encode('ascii'))
     files = []
@@ -184,7 +204,9 @@ def build(repository, archives, output):
         if path.is_file():
             data = path.read_bytes()
             files.append({'path': path.relative_to(root).as_posix(), 'size': len(data), 'sha256': digest(data)})
-    manifest = {'schema': 1, 'kind': 'online-native-experiment', 'projectCommit': commit,
+    if git('rev-parse', 'HEAD').decode().strip() != commit or git('status', '--porcelain=v1', '--untracked-files=all'):
+        raise ValueError('SOURCE_CHANGED_DURING_BUILD')
+    manifest = {'schema': 1, 'kind': 'online-native-experiment', 'projectSource': 'bundled-git', 'projectCommit': commit,
                 'version': version,
                 'baseline': BASELINE, 'release_ready': False, 'files': files, 'archives': identities,
                 'requiresNetwork': True, 'windowsAcceptance': 'not-performed-by-builder',

@@ -1,0 +1,8 @@
+{
+  "name": "hermes-portable-installer",
+  "productName": "Hermes Portable Installer",
+  "version": "0.0.10",
+  "private": true,
+  "type": "module",
+  "main": "main.mjs"
+}

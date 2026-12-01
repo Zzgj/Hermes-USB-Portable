@@ -5,16 +5,18 @@ import {useEntryCapabilities} from '../hooks/useEntryCapabilities';
 import {EntryCapabilitiesPanel} from '../components/EntryCapabilitiesPanel';
 import {NativeEntryPanel} from '../components/NativeEntryPanel';
 import {useNativeEntry} from '../hooks/useNativeEntry';
+import {ShellUpdatePanel} from '../components/ShellUpdatePanel';
 interface SettingsPageProps {readonly demo?:boolean;readonly managementToken?:string;}
 
-/** Update channels remain placeholder; entry detection is connected to the management service. */
+/** Shell updates use fixed releases; the kernel channel remains explicitly unavailable. */
 export function SettingsPage({managementToken}:SettingsPageProps){
  const entryToken=managementToken??'';
  const{rows,loading,failed,inspect}=useEntryCapabilities(entryToken);
  const native=useNativeEntry(entryToken);
  return <>
   <div className="page-heading"><div><h1>{updateCopy.centerTitle}</h1><p>{updateCopy.noAutoApply}</p></div></div>
-  {[{title:updateCopy.kernelTitle,help:updateCopy.kernelHelp},{title:updateCopy.shellTitle,help:updateCopy.shellHelp}].map(channel=>
+  <ShellUpdatePanel key={entryToken} identity={entryToken}/>
+  {[{title:updateCopy.kernelTitle,help:updateCopy.kernelHelp}].map(channel=>
    <Panel key={channel.title} title={channel.title} className="mb-5">
     <p>{channel.help}</p>
     <p role="status" className="my-3">{updateCopy.unavailable}</p>

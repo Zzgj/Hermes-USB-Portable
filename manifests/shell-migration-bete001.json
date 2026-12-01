@@ -1,0 +1,410 @@
+{
+  "schema": 1,
+  "kind": "legacy-shell-reference",
+  "version": "bete0.0.1",
+  "projectCommit": "f44dc1d271527eda8c53aa5dbee30444b0cde1e0",
+  "kernelCommit": "28044757aabd34010bd9f5f3e3f82b0906b46241",
+  "files": [
+    {
+      "path": "P0-Workbench.bat",
+      "comparison": "bytes",
+      "sha256": "e77393e36c9c93efd7b2b2ac06008e6e1b7b27a324af00ce3f8f3a9944e0af31"
+    },
+    {
+      "path": "P2-Workbench.bat",
+      "comparison": "bytes",
+      "sha256": "2448bb36bda7fca4df2aa9e683f9e5d0168703d7253a2bbe95f96157de2ba3b8"
+    },
+    {
+      "path": "docs/AI_GUIDE.md",
+      "comparison": "utf8-lf",
+      "sha256": "6c759213ee6a0e5b3787c67ec62afa01406a437c1e9fe71bb5e91b2c40d4bda9"
+    },
+    {
+      "path": "docs/p0/ACCEPTANCE.md",
+      "comparison": "utf8-lf",
+      "sha256": "0c86efd1f367b610dda20751ab7bc4ef2507194e5fa0b1b276527003b1a222d9"
+    },
+    {
+      "path": "docs/p0/ENGINEERING.md",
+      "comparison": "utf8-lf",
+      "sha256": "407c8e094f13d1ddf4bdb86ead8187ac61fbc44cd4319cfe3ab96ed2e791513a"
+    },
+    {
+      "path": "docs/p0/PROGRESS.md",
+      "comparison": "utf8-lf",
+      "sha256": "41b5b294ead67bb4ed3e702cdeea8110540729145dbe9c2df2f233824a0520b8"
+    },
+    {
+      "path": "docs/p1/PLAN.md",
+      "comparison": "utf8-lf",
+      "sha256": "5c262c31efcba1f1ac3b9db90a36be5058e78046b1398ad9aa1615b08fcc68a6"
+    },
+    {
+      "path": "docs/p2/ACCEPTANCE.md",
+      "comparison": "utf8-lf",
+      "sha256": "e134573531283c26f548c7109c122ee4f16a6c23ec551e8f3a1dad34a1a9dcc5"
+    },
+    {
+      "path": "docs/p2/ENGINEERING.md",
+      "comparison": "utf8-lf",
+      "sha256": "1432b80a02ae071308e84e6db8244bfdc2cd4398eef4b4c3be6b0c4f35e08890"
+    },
+    {
+      "path": "docs/p2/HANDOFF.md",
+      "comparison": "utf8-lf",
+      "sha256": "755c1bd6489f3dde73b3438c879fde4c844812a6a31795a75aed887e0042b620"
+    },
+    {
+      "path": "docs/p2/PROGRESS-GUIDE.md",
+      "comparison": "utf8-lf",
+      "sha256": "5b51228ed7059dfdeceb934409d2965a3319fe6ef156f94139208452e51a074d"
+    },
+    {
+      "path": "docs/p2/VALIDATION.md",
+      "comparison": "utf8-lf",
+      "sha256": "d1039606a8a28aac727405d4e1dd2279195aa7b8e82fc2498809934f48ef1336"
+    },
+    {
+      "path": "docs/p3/PLAN.md",
+      "comparison": "utf8-lf",
+      "sha256": "42746097c9723f7cbcba3166bdd3af473035d81e88eb5b082dcdb64b277e0758"
+    },
+    {
+      "path": "docs/p4/PLAN.md",
+      "comparison": "utf8-lf",
+      "sha256": "22bb333dab439d3bb156b87591700937e779be5610630f1d5eaac1ba3adf670c"
+    },
+    {
+      "path": "docs/project_plan.md",
+      "comparison": "utf8-lf",
+      "sha256": "2efbd4c277265cf0e461ca684f65a94d9769b07be8bd9e13724c9ec0123a25ad"
+    },
+    {
+      "path": "launch.bat",
+      "comparison": "bytes",
+      "sha256": "37e1ee9b5039364c0c7b854faa0765ced08a1e4ab2396adf4a8d93bdd2c28210"
+    },
+    {
+      "path": "manifests/log-sources.json",
+      "comparison": "utf8-lf",
+      "sha256": "7fe2764bdbd398fe9a5bfbb2b5dc7ca26ff547b7b26b7c2243fbd960081aa946"
+    },
+    {
+      "path": "manifests/portable-release.json",
+      "comparison": "utf8-lf",
+      "sha256": "0993017d70c9b933183c317a6151fbf86ad89b8d967d4f51dbfc04e172b69e45"
+    },
+    {
+      "path": "scripts/COMMANDS.md",
+      "comparison": "utf8-lf",
+      "sha256": "67296170839814ce9b32ec1900f7873161c49faffe6d20b8c27e4eda44cf9d1e"
+    },
+    {
+      "path": "scripts/build-p0-package.py",
+      "comparison": "utf8-lf",
+      "sha256": "60ee5234a2aeef34a2c32bf80da215305a4c1b8141abeb215e708ae72bad32ce"
+    },
+    {
+      "path": "scripts/hermes-checkpoint.py",
+      "comparison": "utf8-lf",
+      "sha256": "c0c00be70a68b17362825f79278c8dd3d79f998876672f05ff387ba6b062af36"
+    },
+    {
+      "path": "scripts/hermes-restore-state.ps1",
+      "comparison": "utf8-lf",
+      "sha256": "e275a732dc3f5866444939edeeef02aee87a798587f0f2a53829912bc653fede"
+    },
+    {
+      "path": "scripts/initialize-portable.ps1",
+      "comparison": "utf8-lf",
+      "sha256": "c11be13d1ee7ff6c989fc8ccb023af5db4408104a87bdfcd8773fdcee2f55f4e"
+    },
+    {
+      "path": "scripts/inspect-portable-context.py",
+      "comparison": "utf8-lf",
+      "sha256": "0f0ea3492d8042ffbd65c7cdcc230c16ba04bed03defc251ef6deaed32b6f562"
+    },
+    {
+      "path": "scripts/install-p0-package.ps1",
+      "comparison": "utf8-lf",
+      "sha256": "e361c14de9fdb2cb464ab473b6118f14f1530880514a49b978d0098aa004827e"
+    },
+    {
+      "path": "scripts/install-p2-package.ps1",
+      "comparison": "utf8-lf",
+      "sha256": "a0d02020f134bc1501f905727755be4bae9a9238303d9b729eb62afd8c63ed3e"
+    },
+    {
+      "path": "scripts/interface-capabilities.ps1",
+      "comparison": "utf8-lf",
+      "sha256": "9a7275f55b580a4699371acb6a4c7521ef081ea41d70126eb10106eef47c6506"
+    },
+    {
+      "path": "scripts/invoke-hermes-observation.ps1",
+      "comparison": "utf8-lf",
+      "sha256": "f060d8f659c31aa14b639bb83c8955bc94d32009b5f3deec05ff77963a484eb3"
+    },
+    {
+      "path": "scripts/invoke-hermes-update.ps1",
+      "comparison": "utf8-lf",
+      "sha256": "f92aa0925a89bf0f1aa13bed1905fd051fed5208ff7ce97dbab8b2b0852e7edd"
+    },
+    {
+      "path": "scripts/manage-hermes-checkpoint.ps1",
+      "comparison": "utf8-lf",
+      "sha256": "c07d8927184330f5385d816932520d597e1a8a01e0719af834127a6caf5e6b0e"
+    },
+    {
+      "path": "scripts/open-hermes.ps1",
+      "comparison": "utf8-lf",
+      "sha256": "d2954f915f7428722a7f8f73e659ec3b499b5fb2c1004f52c994844bbbb98f57"
+    },
+    {
+      "path": "scripts/portable-diagnostics.ps1",
+      "comparison": "utf8-lf",
+      "sha256": "7b9fb37d3dd5b272b1194a6f7a6c92a37264164d37162889f6168f558c773586"
+    },
+    {
+      "path": "scripts/portable-update-state.ps1",
+      "comparison": "utf8-lf",
+      "sha256": "d8aa8127b96b25b1bc0c5aea356d0b5c233521662ef5b9ec2e852167ba3f3056"
+    },
+    {
+      "path": "scripts/repair-terminal-cwd.ps1",
+      "comparison": "utf8-lf",
+      "sha256": "af2ea00c72bcee6242608cdeee3df3d5ee3ed5c04d699955f2178906ff878d5a"
+    },
+    {
+      "path": "scripts/repair-terminal-cwd.py",
+      "comparison": "utf8-lf",
+      "sha256": "5be4fecadc22257b93d6f555976fb615049ecef23c8b3ebb457999fbed208384"
+    },
+    {
+      "path": "scripts/reset-unix.sh",
+      "comparison": "utf8-lf",
+      "sha256": "e276604b3ff51af3bc8420c2e215c762d2a1c0c261d15f4fc2555254d879b22d"
+    },
+    {
+      "path": "scripts/reset-windows.ps1",
+      "comparison": "utf8-lf",
+      "sha256": "e0d05bd4e3fa19d7457334411fc561173d5190af3795cf9bfdf648a048c63b74"
+    },
+    {
+      "path": "scripts/restore-p0-package.ps1",
+      "comparison": "utf8-lf",
+      "sha256": "da94fcee144b3eb7c1747830eaec14e22feadddd13c202da2e9fc390dc43d432"
+    },
+    {
+      "path": "scripts/runtime-filesystem.ps1",
+      "comparison": "utf8-lf",
+      "sha256": "13eb7c0b77cd19930ed0913b5e379e6bb084ab41a30664b86e04ef6c606ce039"
+    },
+    {
+      "path": "scripts/runtime-setup-state.ps1",
+      "comparison": "utf8-lf",
+      "sha256": "8961c9a176d255462c85018473e2836c8c345b46e3938c4130923673f3c470a3"
+    },
+    {
+      "path": "scripts/setup-unix.sh",
+      "comparison": "utf8-lf",
+      "sha256": "d0dce6c4705094f8eaacb9264b0dfa8d29e01f8f383394ff835c9108ef012a35"
+    },
+    {
+      "path": "scripts/setup-windows.ps1",
+      "comparison": "utf8-lf",
+      "sha256": "92375e2e8844ec5a7e3f8cffe781325d18f259478edb4fa8387c45c35134e299"
+    },
+    {
+      "path": "scripts/start-p2-workbench.ps1",
+      "comparison": "utf8-lf",
+      "sha256": "7a1a869eb49c630b844e34da66da56eb7cdf98ba669a4790230ceccb35c98bc1"
+    },
+    {
+      "path": "scripts/start-web-workbench.ps1",
+      "comparison": "utf8-lf",
+      "sha256": "b1215b84ae035d00cd676342278c6315540070069ea7819593f7e9c38b6993ba"
+    },
+    {
+      "path": "scripts/test-p0-soft-reset-sandbox.ps1",
+      "comparison": "utf8-lf",
+      "sha256": "fc913b886d3e60142addacde4ae8c5220850933d1f28947fc3acb9b54e72c208"
+    },
+    {
+      "path": "scripts/update-case-collision.ps1",
+      "comparison": "utf8-lf",
+      "sha256": "5041da934d002d8eecb0cc26c71b1397118e8f01184001b9a07b02c65a6bde0b"
+    },
+    {
+      "path": "scripts/write-portable-log-event.ps1",
+      "comparison": "utf8-lf",
+      "sha256": "186649d30c5682f8a74814e9fa389206c528232d5478fffd52fd46f37235284b"
+    },
+    {
+      "path": "workbench/hermes-compatibility.json",
+      "comparison": "utf8-lf",
+      "sha256": "e4c8a4b5bd280e1702d5858aa62b05b5a264e0f7b40a48d4334b8ecf6cb364bd"
+    },
+    {
+      "path": "workbench/scripts/check-hermes-baseline.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "b4bda0c19dcb6e71bf1ad533fc504a7ed3c68c1210ff116dfe93a86bcd7ddf07"
+    },
+    {
+      "path": "workbench/scripts/control-server.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "c579c6e374e803d3f877c32b71fb307854baabea5ee6f2ed2faac21d40e329eb"
+    },
+    {
+      "path": "workbench/scripts/entry-capabilities.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "b922017b514b579667eedb2b8448dcc19b51c785f1b843d40200a5c205d5216b"
+    },
+    {
+      "path": "workbench/scripts/entry-detect.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "0a7eea70f49a35608693ce64d8524576e26068e3cfb11ef425aab99b2ab7c72b"
+    },
+    {
+      "path": "workbench/scripts/hermes-health.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "8056da744e46a3ca9110d6a616f4cf06354b6d7cc7f3e7dd3b2c5e5473503361"
+    },
+    {
+      "path": "workbench/scripts/hermes-instance.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "00a5ce5e5fc9a659221a74fb500f95f4352a8222c0a0c7fa4acfc9e33d9ab84b"
+    },
+    {
+      "path": "workbench/scripts/install-p2-package.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "bd35419aa5cd1c4dd4ad4dc4a5c4c61941e6f42fee037a223ec1136461dac563"
+    },
+    {
+      "path": "workbench/scripts/instance-lock.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "395e71f309caecd8aa134e7bbfc67e629e0e8a10216e9391588b22d288a46e13"
+    },
+    {
+      "path": "workbench/scripts/launch-managed.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "3fa42505b994c2cc2022faa1b724c7012f59124dedda355b48cc3e75a28ceb82"
+    },
+    {
+      "path": "workbench/scripts/launcher-ui.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "26fb93aaf5cbeb66e8686e5eaa870f3c5da2b293f580cb656871a0ef8d38778c"
+    },
+    {
+      "path": "workbench/scripts/legacy-hermes-entry.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "641bc0398e99cb6054fc187aacfdbc5893adb06687a23114cd5563f6b961861f"
+    },
+    {
+      "path": "workbench/scripts/managed-instance.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "79884a6b045e473ef2a36dd417f334e6681d86cf1c40454f04bbd261b640e4e1"
+    },
+    {
+      "path": "workbench/scripts/native-console-process.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "fd9f870d90b1517d04097b0ee1b446108645371076e031b51573fd6c6e4e4c95"
+    },
+    {
+      "path": "workbench/scripts/native-dashboard-health.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "d317eeb02a9dcb6e68630eca18df4a6d37daf0999e4e7811a2070dfa733f4957"
+    },
+    {
+      "path": "workbench/scripts/native-entry-adapters.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "aaaf6e44738374dca57ae041dc19d6cce6f10cb0df927f1c1b883ad666f6c865"
+    },
+    {
+      "path": "workbench/scripts/native-entry-host.py",
+      "comparison": "utf8-lf",
+      "sha256": "4d39fd1f152f62fc7b4a59f1f62df088fc71c01cac07288253f8036291e942f0"
+    },
+    {
+      "path": "workbench/scripts/native-entry-manager.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "2a6881e43a5531c07a2303125d805df0267bf9238518436da716ba372ca1fdc7"
+    },
+    {
+      "path": "workbench/scripts/native-entry-session.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "14a5426bb4ecba35a5ffb8d00b00b7fb6e28d0a07d1f820165e9ffef9da91740"
+    },
+    {
+      "path": "workbench/scripts/native-owned-process.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "89c6eebade20f7527a96bd03206d4a9f2455ba587fe816226e1e8883a2545946"
+    },
+    {
+      "path": "workbench/scripts/native-process-protocol.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "2faed708b669ab680fafd71e5190e8f75038f71ee390f7d46bf472b5b0a591fe"
+    },
+    {
+      "path": "workbench/scripts/open-local-browser.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "d736dbf88a77497f4b40109421c2ade91f634fe57351d94c10f965c45f1fb597"
+    },
+    {
+      "path": "workbench/scripts/owned-process.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "1df03f5fc9c373d0998b57e8aaa1179d302b1657d9f6019f03a8fdadb5e1d3e4"
+    },
+    {
+      "path": "workbench/scripts/package-policy.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "a44e9e22c810a3eded9595bf02c36269b091f9d87a8873ab46817e3adbec4a0a"
+    },
+    {
+      "path": "workbench/scripts/portable-entry-guard.json",
+      "comparison": "utf8-lf",
+      "sha256": "7fab0a0a8e7312aa340f3a1ba787e75445b525d3637e2af1193045df177998c4"
+    },
+    {
+      "path": "workbench/scripts/portable-entry-guard.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "71b9ea5b6bc5607fe59981ddb9b73753b9309457c872e5798447c282f634c294"
+    },
+    {
+      "path": "workbench/scripts/portable-layout.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "076abf3a91564a6c06f631bcc13629c9d8424519f7b042253c61c16b4b919bb1"
+    },
+    {
+      "path": "workbench/scripts/portable-native-entries.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "66cc9b02b8e195dbfecd2dd08dfb7413d118da931cdf07c0a8d3d81853f9b32f"
+    },
+    {
+      "path": "workbench/scripts/prepare-capability.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "25bd3d075bfa45275a89d1ffa16d576987ac2697ac3059aa19515f5b29be3236"
+    },
+    {
+      "path": "workbench/scripts/prepare-learn.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "c8b72736875426d4e8e1a007f659cff65a0d6d93be27c186a203693771d188a7"
+    },
+    {
+      "path": "workbench/scripts/prepare-learn.py",
+      "comparison": "utf8-lf",
+      "sha256": "2dd6c025978e259348433b068a3fc4ab04e9e3edbf0abf56b314cd102b3b784f"
+    },
+    {
+      "path": "workbench/scripts/skill-catalog.mjs",
+      "comparison": "utf8-lf",
+      "sha256": "b9e7c8848f2d67924bed627c87d777059487f8bb4c07b364029b20d70d764876"
+    },
+    {
+      "path": "workbench/scripts/windows-job-host.py",
+      "comparison": "utf8-lf",
+      "sha256": "4add8114d01e859ab9331bc0fdfeae0b7f9241dd887bc7eba6428b14947b1f2b"
+    }
+  ],
+  "notASignature": true
+}

@@ -1,13 +1,14 @@
 {
   "schema": 1,
   "product": "Hermes-USB-Portable",
-  "version": "bete0.0.1",
+  "version": "bete0.0.10",
   "channel": "test",
   "distribution": {
     "kind": "github-releases",
     "repository": "Zzgj/Hermes-USB-Portable"
   },
   "hermesCommit": "28044757aabd34010bd9f5f3e3f82b0906b46241",
-  "updateCapability": "unavailable",
+  "shellProtocol": 1,
+  "updateCapability": "shell-v1",
   "release_ready": false
 }
