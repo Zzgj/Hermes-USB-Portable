@@ -1,0 +1,82 @@
+name: 一次性校正 beta-1.0.0 预发布
+
+on:
+  push:
+    branches: [beta-1.0.0]
+    paths: [.github/workflows/align-beta-release-once.yml]
+
+permissions: {}
+
+concurrency:
+  group: align-beta-release-once
+  cancel-in-progress: false
+
+jobs:
+  align:
+    if: github.repository == 'Zzgj/Hermes-USB-Portable' && github.run_attempt == 1 && github.event.before == 'af87386edd33069e22869e5bf08ce429b680cbf0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: 核对固定身份并仅修改现有 Release 元数据
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import json, os, urllib.request, urllib.error
+          repo = 'Zzgj/Hermes-USB-Portable'
+          old_tag = 'beta-1.0.0'
+          new_tag = 'beta-1.0.0-release.1'
+          source = 'af87386edd33069e22869e5bf08ce429b680cbf0'
+          old_source = 'e826395d2dded217a18a6d9208726a63cd4d0a40'
+          def api(path, payload=None):
+              request = urllib.request.Request(
+                  'https://api.github.com/repos/' + repo + path,
+                  data=None if payload is None else json.dumps(payload).encode(),
+                  method='GET' if payload is None else 'PATCH',
+                  headers={'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
+                           'Accept': 'application/vnd.github+json',
+                           'X-GitHub-Api-Version': '2022-11-28',
+                           'Content-Type': 'application/json'})
+              try:
+                  with urllib.request.urlopen(request, timeout=45) as response:
+                      return json.load(response)
+              except urllib.error.HTTPError as error:
+                  raise SystemExit('GitHub API refused: HTTP ' + str(error.code)) from None
+          assert api('')['default_branch'] == 'main'
+          assert api('/git/ref/heads/main')['object']['sha'] == old_source
+          assert api('/git/ref/tags/' + old_tag)['object']['sha'] == old_source
+          ref = api('/git/ref/tags/' + new_tag)['object']
+          assert ref['type'] == 'commit' and ref['sha'] == source
+          before = api('/releases/tags/' + old_tag)
+          assert before['tag_name'] == old_tag and not before['draft']
+          assert not before.get('immutable', False)
+          expected = {
+              'bete0.0.10.zip': (331475948, '6dc90f1dad45085caa9fe5e81d5975c70bd57add703c1d3e7e965abc7e2db491'),
+              'bete0.0.10.zip.sha256': (81, '5b0ce0772a6001bc2509671ae39711ebdebca25219b35b807487edff7cecd28e'),
+              'verification.json': (2860, '08a130f101bd88ca0b1bbde14d7e4617f652738cb499ddfcc5d85780ca82d38c'),
+              'default.md': (2651, '62af8983e80dfae843681d90293e01331c6a0a52a2d5aea370b7f517e6cf0e9b')}
+          def assets(release):
+              return {a['name']: (a['id'], a['size'], a['digest'], a['state']) for a in release['assets']}
+          original_assets = assets(before)
+          assert set(original_assets) == set(expected)
+          for name, (size, digest) in expected.items():
+              assert original_assets[name][1:] == (size, 'sha256:' + digest, 'uploaded')
+          api('/releases/' + str(before['id']), {
+              'tag_name': new_tag, 'target_commitish': source,
+              'prerelease': True, 'make_latest': 'false'})
+          after = api('/releases/' + str(before['id']))
+          assert after['id'] == before['id'] and after['tag_name'] == new_tag
+          assert after['prerelease'] and not after['draft']
+          assert after['name'] == before['name'] and after['body'] == before['body']
+          assert assets(after) == original_assets
+          assert api('/git/ref/tags/' + old_tag)['object']['sha'] == old_source
+          assert api('/git/ref/tags/' + new_tag)['object']['sha'] == source
+          assert api('')['default_branch'] == 'main'
+          result = {'releaseId': after['id'], 'tag': after['tag_name'],
+                    'sourceCommit': source, 'prerelease': after['prerelease'],
+                    'assetsUnchanged': True, 'url': after['html_url']}
+          print(json.dumps(result, ensure_ascii=False))
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as out:
+              out.write('## 切换结果\n\n```json\n' + json.dumps(result, ensure_ascii=False, indent=2) + '\n```\n')
