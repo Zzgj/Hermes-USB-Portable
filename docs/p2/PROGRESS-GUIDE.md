@@ -2,6 +2,12 @@
 
 ## P2-INSTALL-25：独立EXE安装窗口（开发侧交付完成，已获用户成功使用反馈）
 
+发布收口：用户完成四个附件上传后，lead实下载核验通过，发现旧标签beta-1.0.0指向main且Release标为Latest。用户随后明确批准一次性任务：提交02ee56c39583ff4f0a7a8277582ecaee368128b0中的临时工作流经GitHub Actions运行46825842881成功，仅修改Release元数据，现为Pre-release，新标签beta-1.0.0-release.1固定源码af87386edd33069e22869e5bf08ce429b680cbf0；原标签、main和附件保留。新地址安装ZIP再次完整下载，331475948字节及SHA256 6dc90f1dad45085caa9fe5e81d5975c70bd57add703c1d3e7e965abc7e2db491一致；源码ZIP CRC通过且385个文件逐字节匹配固定Git提交，校验脚本exit0。证据位于profile scratch release-corrected-6u19s9ia/result.json，公开任务记录为https://github.com/Zzgj/Hermes-USB-Portable/actions/runs/46825842881 。临时工作流随收口移除；下载索引与中文说明同步更新，不保留常驻发布写权限任务。此次未执行项目测试或安装、不改生产实现、不重建ZIP；完整实机恢复/升级门及release_ready=false不变。
+
+### 开发侧交付与源码整理历史
+
+下列“未发布”等表述属于原制包阶段，当前发布状态以上方收口记录为准。
+
 源码同步范围：用户最终指定beta-1.0.0，保留main；旧开发/交付/证据分支先归档为archive/pre-beta-1.0.0/下同名标签，新分支推送及归档回读后再删除。当前上传范围为98个已验证快照内的新增/修改文件（含当前进度与AI接手指南文档）；本地旧实验evidence目录及撤回的legacy-inspect源码/测试保留不上传，不删除未知WIP。此项仅Git源码整理，不改变原ZIP或release_ready。
 
 2026-12-02用户反馈：bete0.0.10“成功使用”。记为用户报告的实机成功反馈；未提供逐项验收清单，不推定同包续装、异常退出、更新回退或全部跨实例场景已通过。用户要求创建GitHub新分支保存当前修改并精简旧分支；本次发布范围为已验证交付快照的源码/测试及当前进度文档，不包含个人配置、运行时、旧实验快照或已撤回的installer-legacy-inspect。固定ZIP不变，不创建正式Release。

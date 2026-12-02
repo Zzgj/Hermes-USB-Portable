@@ -8,7 +8,7 @@
 
 接手顺序：[AI接手指南](docs/AI_GUIDE.md) → [项目总计划](docs/project_plan.md) → [P2交接单](docs/p2/HANDOFF.md)。交付文件、下载状态及项目版本与历史安装包版本的映射见[交付目录](Hermes-Portable-Deliveries/README.md)。Windows安装器仍以原始bete0.0.10字节分发，不因整体项目版本变化而改写其版本或摘要。
 
-**当前源码已可从GitHub获取，安装ZIP的Release上传尚待完成。** 不要将GitHub自动生成的Source code ZIP当作独立EXE安装包。后续提交与发布说明采用中文；任务编号、实际测试证据和未完成项随现有交接文件传递。
+**源码和安装ZIP均已可从GitHub获取。** [预发布 beta-1.0.0-release.1](https://github.com/Zzgj/Hermes-USB-Portable/releases/tag/beta-1.0.0-release.1)固定于`af87386edd33069e22869e5bf08ce429b680cbf0`；[下载独立EXE安装包 bete0.0.10.zip](https://github.com/Zzgj/Hermes-USB-Portable/releases/download/beta-1.0.0-release.1/bete0.0.10.zip)。安装ZIP已实下载校验，自动生成的Source code ZIP也已核对，但它不是安装包。原`beta-1.0.0`标签保留旧main身份，不作为当前源码入口；开发接手仍用同名分支。后续提交与发布说明采用中文；任务编号、实际测试证据和未完成项随现有交接文件传递。
 
 <p align="center">
   <img src="https://img.shields.io/badge/Hermes_Agent-Portable-8A2BE2?style=for-the-badge&logo=ai" alt="Hermes Agent Portable">

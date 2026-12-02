@@ -25,15 +25,15 @@ git rev-parse HEAD
 
 ## 安装包下载状态
 
-**当前安装ZIP尚未上传GitHub Release，不能声称另一台电脑已经可以下载完整EXE安装包。** 当前GitHub网页登录尚未完成；SSH权限只用于已授权的Git推送，本次没有取得可用的Release发布认证。
+**安装ZIP已公开发布并实下载校验通过。** 当前为[预发布 beta-1.0.0-release.1](https://github.com/Zzgj/Hermes-USB-Portable/releases/tag/beta-1.0.0-release.1)，整体项目版本与开发分支仍为`beta-1.0.0`。
 
-用户已批准以`beta-1.0.0`预发布分发原始安装ZIP。待发布资产：
+- [下载 bete0.0.10.zip](https://github.com/Zzgj/Hermes-USB-Portable/releases/download/beta-1.0.0-release.1/bete0.0.10.zip)
+- [下载校验文件](https://github.com/Zzgj/Hermes-USB-Portable/releases/download/beta-1.0.0-release.1/bete0.0.10.zip.sha256)
+- 同页保留`verification.json`和`default.md`；后者与本机原`交付说明.md`字节一致。
 
-- `bete0.0.10.zip`
-- `bete0.0.10.zip.sha256`
-- 脱敏验证报告与中文说明
+Release固定源码为`af87386edd33069e22869e5bf08ce429b680cbf0`。新标签下的安装ZIP已完整下载，大小及SHA-256与原件一致；自动生成的源码ZIP共385个文件逐字节匹配该提交。Source code ZIP仍不是安装包；后续开发应获取同名开发分支，其后续文档提交不移动此发布标签。
 
-发布后必须重新读取资产清单，并实际下载核对大小和SHA-256，再更新`index.json`的发布状态。GitHub自动生成的Source code ZIP不是安装包。
+原`beta-1.0.0`标签误指向旧main，保留但不再用于当前Release；禁止用它代替当前源码标签。用户授权的一次性任务已将Release改为Pre-release、保留原附件并校正标签，任务成功后移除临时工作流，不启用自动更新。
 
 本目录只将白名单元数据提交Git。原始ZIP、已解压目录、本机整理记录和其他本地材料仍被忽略，避免意外公开私人路径或把二进制加入源码历史。
 
